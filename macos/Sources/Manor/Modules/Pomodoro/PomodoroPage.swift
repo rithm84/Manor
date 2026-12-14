@@ -4,7 +4,7 @@ import SwiftUI
 enum PomodoroTab: String { case timer, history }
 
 /// Pomodoro: the timer first, month statistics and the session log under History. The clock itself lives
-/// in `PomodoroStore`, owned app-wide by `PomodoroAppHook`, so it keeps running on every page.
+/// in `PomodoroStore`, owned by the signed-in account, so it keeps running with the window closed.
 struct PomodoroPage: View {
   @Environment(PomodoroStore.self) private var store
   @AppStorage("manor.pomodoro.view") private var tab: PomodoroTab = .timer

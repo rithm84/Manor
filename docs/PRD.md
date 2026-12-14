@@ -1,6 +1,6 @@
 # Manor PRD
 
-_Last updated: 2026-11-25_
+_Last updated: 2026-12-13_
 
 This page defines what Manor does: its scope, behavior, business rules, and vocabulary. It states the current product only. The dated history of how each rule was decided is in [product decisions](DECISIONS.md), the technical design is in the [architecture](ARCHITECTURE.md), and the visual direction is in the [design charter](DESIGN.md).
 
@@ -186,7 +186,7 @@ The mechanics derive from Duolingo's, adapted. The following diagram shows how o
 - **Freeze pool.** A shared monthly pool sized to the number of habits in play: a new habit adds one, retiring removes one, and the count resets from the active roster each month. Every month opens with a full pool, and perfect days earn spent freezes back up to capacity. Freezes are spent by hand, never automatically, and a freeze covers one habit on one day. The next day you either backfill the missed check-off or spend a freeze on it. Any number of habits can be covered on one day while the pool lasts. Breaking a day forfeits the grant that day would have earned, so covering two misses on one day needs a freeze banked earlier. Freezes reach as far back as habit backfill: yesterday only. Spending a freeze and then backfilling the real check-off refunds it automatically.
 - **Earn-Back.** When a streak breaks with an empty pool, two clean days within 48 hours restore it, once per habit per month. It is the only recovery path.
 - **Gold state.** Seven freeze-free days per habit, shown by design (a gilded flame and number), never by a text chip.
-- **Habit shape.** Binary, or quantized with a step ladder derived from the target label; there are no free-form amounts. A target reading "N units" with N up to 8 logs one step per unit ("3 tablets" cycles 0, 33, 66, 100); larger or unitless targets log in quarters. Entries store integer percents from 1 to 100, and only 100 counts as complete. Habits can be added, paused, or retired any time; a habit added mid-month starts at streak 0 and counts toward perfect day at once. Retiring archives the habit and keeps every entry, streak, and spent freeze; a retired habit can be reactivated, the gap days count as misses, and the old streak doesn't resume. There is no permanent habit deletion.
+- **Habit shape.** Binary, or quantized with a step ladder derived from the target label; there are no free-form amounts. A target reading "N units" with N up to 8 logs one step per unit ("3 tablets" cycles 0, 33, 66, 100); larger or unitless targets log in quarters. Entries store integer percents from 1 to 100, and only 100 counts as complete. Habits can be added, paused, or retired any time; a habit added mid-month starts at streak 0 and counts toward perfect day at once. Retiring archives the habit and keeps every entry, streak, and spent freeze; a retired habit can be reactivated, the gap days count as misses, and the old streak doesn't resume. You can permanently delete an archived habit after confirmation. This removes its entries, streaks, freeze history, and any weekly reviews generated from it. Manor recalculates the shared freeze pool from the remaining habits.
 - **Backfill.** One day for habits and quick mood and focus capture, with same-day edits allowed. Mood and focus history permits older corrections and missing-day logging. Problem attempts backfill freely into the past.
 - **Urgency.** At-risk emphasis lives on the habit rows; there is no proactive delivery (see [notifications](#notifications)).
 
@@ -210,7 +210,7 @@ Home is the task board beside the Today timeline.
 
 Tracking is the daily home for habits, mood, and focus. It has two tabs.
 
-**Daily** logs the day: the mood and focus check-in, the habit list with week strips, current and best streaks, and the freeze pool as a first-class object. Habits are added, paused, and retired here, and an Archived section reactivates retired habits. On the Yesterday view, a missed habit row offers a Freeze control that toggles back off, and the pool balance moves with it. Archiving or pausing a habit offers Undo for a few seconds.
+**Daily** logs the day: the mood and focus check-in, the habit list with week strips, current and best streaks, and the freeze pool as a first-class object. You can add, pause, and retire habits here. In **Archived**, you can reactivate a habit or [delete it permanently](#streak-system). On the Yesterday view, a missed habit row offers a Freeze control that toggles back off, and the pool balance moves with it. Archiving or pausing a habit offers Undo for a few seconds.
 
 **History** covers all three signals on one page:
 
@@ -221,7 +221,7 @@ Mood and Focus are the reference configuration-defined trackers: one date-keyed 
 
 ### Pomodoro
 
-Pomodoro is a focus timer with its own page and a live countdown beside its sidebar entry. A session is a focus session, a short break, or a long break; at most one session runs or is paused at a time. Each session keeps its label, planned length, start, pauses, end, focused time, and local date. Preferences cover the three lengths, the number of focus sessions before a long break, and whether breaks and focus start automatically; changes apply to sessions started afterward.
+Pomodoro has its own page and a countdown beside its sidebar entry. While a focus session or break runs, the countdown replaces the Manor logo in the menu bar, even with the window closed. Pausing or ending the session restores the logo. A session is a focus session, a short break, or a long break; at most one session runs or is paused at a time. Each session keeps its label, planned length, start, pauses, end, focused time, and local date. Preferences cover the three lengths, the number of focus sessions before a long break, and whether breaks and focus start automatically; changes apply to sessions started afterward.
 
 Starting a focus session takes an optional label. A running session can be paused, resumed, or stopped early, which records the focused time and marks it stopped; a break can be skipped. When a session reaches its planned length, Manor completes it, plays the completion sound when sounds are on, and offers the next step in the cycle, or starts it when auto-start is on.
 

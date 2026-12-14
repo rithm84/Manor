@@ -13,7 +13,16 @@ final class AppModel {
   let updater = Updater()
   private(set) var session: ManorSession?
   private(set) var configError: String?
-  private(set) var context: AppContext?
+  @ObservationIgnored private var timerTask: Task<Void, Never>?
+  private(set) var context: AppContext? {
+    didSet {
+      timerTask?.cancel()
+      oldValue?.pomodoro.stop()
+      if let context {
+        timerTask = Task { await context.pomodoro.run(context: context) }
+      }
+    }
+  }
   /// Whether the window is in full screen, where the window buttons are hidden.
   private(set) var isFullScreen = false
   @ObservationIgnored private var fullScreenObservers: [NSObjectProtocol] = []

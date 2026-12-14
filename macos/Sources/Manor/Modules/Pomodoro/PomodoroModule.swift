@@ -2,17 +2,14 @@ import AppKit
 import ManorKit
 import SwiftUI
 
-/// App-wide Pomodoro behavior applied once to the signed-in window: the running timer, the sidebar badge
-/// (`AppContext.pomodoroBadge`), the Space shortcut, and the completion chime. Owned by the Pomodoro module.
+/// Connects the window and its Space shortcut to the account's timer.
 struct PomodoroAppHook: ViewModifier {
   @Environment(AppContext.self) private var context
-  @State private var store = PomodoroStore()
   @State private var keyMonitor: Any?
 
   func body(content: Content) -> some View {
     content
-      .environment(store)
-      .task(id: context.gateway.accountId) { await store.run(context: context) }
+      .environment(context.pomodoro)
       .onAppear { installSpaceShortcut() }
       .onDisappear { removeSpaceShortcut() }
   }
@@ -21,7 +18,7 @@ struct PomodoroAppHook: ViewModifier {
   /// something else: a text field or editor, a focused control Space already activates, or a Pomodoro dialog.
   private func installSpaceShortcut() {
     guard keyMonitor == nil else { return }
-    let store = self.store
+    let store = context.pomodoro
     keyMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { event in
       guard event.keyCode == 49, !event.isARepeat,
             event.modifierFlags.intersection([.command, .control, .option, .shift]).isEmpty,

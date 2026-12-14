@@ -1,6 +1,6 @@
 # Manor product decisions
 
-_Last updated: 2026-11-22_
+_Last updated: 2026-12-13_
 
 This page is the dated record of Manor's product decisions. The [PRD](PRD.md) states the behavior those decisions produce today, and the [architecture](ARCHITECTURE.md) records the technical design. When a decision changes behavior, the PRD changes in the same edit, so the two pages always agree.
 
@@ -74,6 +74,8 @@ Each entry names the decision and, in parentheses, the PRD sections it shapes. A
 | 2026-11-17 | The AI-written daily synthesis and debriefs are removed; Tracking logs ratings only ([Tracking](PRD.md#tracking)). |
 | 2026-11-17 | Jobs has two views, Pipeline with the Flow chart and Listings, whose filters include whether a listing is already in your pipeline ([Jobs](PRD.md#jobs)). |
 | 2026-11-17 | The Master task view groups by context by default ([Home and tasks](PRD.md#home-and-tasks)). |
+| 2026-12-13 | Only the account owner can permanently delete a retired habit and its history from Archived, after confirmation ([streak system](PRD.md#streak-system)). |
+| 2026-12-13 | A running focus session or break replaces the menu bar logo with the remaining time ([Pomodoro](PRD.md#pomodoro)). |
 
 ## Design
 

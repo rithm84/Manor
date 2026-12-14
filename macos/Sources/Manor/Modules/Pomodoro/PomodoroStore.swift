@@ -1,3 +1,4 @@
+import Alfred
 import AppKit
 import Foundation
 import ManorKit
@@ -58,8 +59,10 @@ final class PomodoroStore {
   // MARK: Lifecycle
 
   func run(context: AppContext) async {
+    guard !Task.isCancelled else { return }
     self.context = context
     await load()
+    guard !Task.isCancelled else { return }
     let changes = context.gateway.changes(of: ["pomodoro_sessions", "profiles"])
     await withTaskGroup(of: Void.self) { group in
       group.addTask { @MainActor [weak self] in
@@ -72,7 +75,6 @@ final class PomodoroStore {
         }
       }
     }
-    stop()
   }
 
   func stop() {
@@ -80,6 +82,8 @@ final class PomodoroStore {
     ticker = nil
     autoStart?.cancel()
     context?.pomodoroBadge = nil
+    context = nil
+    AlfredHost.shared.pomodoroCountdown = nil
   }
 
   func load() async {
@@ -88,6 +92,7 @@ final class PomodoroStore {
       async let sessionRows = context.gateway.rows("pomodoro_sessions")
       async let profileRows = context.gateway.rows("profiles")
       let (rows, profiles) = try await (sessionRows, profileRows)
+      guard self.context === context else { return }
       guard profiles.count == 1, let profile = profiles.first else {
         throw ManorRequestError(operation: "Read profiles", code: "profile", detail: "The account profile is missing. Complete account setup before opening Manor.")
       }
@@ -130,8 +135,9 @@ final class PomodoroStore {
 
   /// Advances the clock, refreshes the sidebar countdown, and completes a session whose plan ran out.
   func tick() {
+    guard let context else { return }
     now = Date()
-    if context?.today != today, let day = context?.today { today = day }
+    if context.today != today { today = context.today }
     let badge: (text: String, paused: Bool)?
     if let active, let clock {
       badge = (Pomodoro.formatClock(clock.remainingSeconds), active.status == .paused)
@@ -139,8 +145,9 @@ final class PomodoroStore {
     } else {
       badge = nil
     }
-    if context?.pomodoroBadge?.text != badge?.text || context?.pomodoroBadge?.paused != badge?.paused {
-      context?.pomodoroBadge = badge
+    if context.pomodoroBadge?.text != badge?.text || context.pomodoroBadge?.paused != badge?.paused {
+      context.pomodoroBadge = badge
+      AlfredHost.shared.pomodoroCountdown = badge?.paused == false ? badge?.text : nil
     }
   }
 

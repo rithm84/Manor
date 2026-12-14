@@ -1,16 +1,18 @@
 import AppKit
 import Combine
 
-/// Alfred's menu bar item: Manor's mark as a template glyph (with a dot while listening) and a menu rebuilt each
-/// time it opens, so titles always match the current state.
+/// One menu bar item switches between the Manor mark and a running Pomodoro countdown.
+/// The listening indicator and the menu remain available in either state.
 @MainActor
 final class StatusMenu: NSObject, NSMenuDelegate {
     private let state: AlfredState
     private let actions: () -> AlfredHost.Actions?
+    private let countdown: () -> String?
     private let item: NSStatusItem
     private var bag = Set<AnyCancellable>()
 
-    init(state: AlfredState, actions: @escaping () -> AlfredHost.Actions?) {
+    init(state: AlfredState, actions: @escaping () -> AlfredHost.Actions?, countdown: @escaping () -> String?) {
+        self.countdown = countdown
         self.state = state
         self.actions = actions
         item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
@@ -20,6 +22,7 @@ final class StatusMenu: NSObject, NSMenuDelegate {
         menu.autoenablesItems = false
         item.menu = menu
         item.behavior = []
+        item.button?.font = .monospacedDigitSystemFont(ofSize: NSFont.menuBarFont(ofSize: 0).pointSize, weight: .medium)
         refresh()
         // Only the listening flag changes the glyph; the 20 Hz meters never touch the menu bar.
         state.listener.$status
@@ -31,10 +34,21 @@ final class StatusMenu: NSObject, NSMenuDelegate {
 
     func refresh() {
         let listening = state.listener.isActive || state.listener.status == .starting
-        item.button?.image = MenuBarIcon.make(listening: listening)
+        guard let button = item.button else { return }
         let name = actions()?.appName ?? "Manor"
-        item.button?.toolTip = listening ? "Alfred is listening" : "Alfred, part of \(name)"
-        item.button?.setAccessibilityLabel(listening ? "Alfred, listening" : "Alfred")
+        let label = listening ? "Alfred is listening" : "Alfred, part of \(name)"
+        if let time = countdown() {
+            button.image = nil
+            button.imagePosition = .noImage
+            button.title = listening ? "\(time) •" : time
+            button.toolTip = "Pomodoro, \(time) remaining. \(label)"
+        } else {
+            button.title = ""
+            button.imagePosition = .imageOnly
+            button.image = MenuBarIcon.make(listening: listening)
+            button.toolTip = label
+        }
+        button.setAccessibilityLabel(button.toolTip)
     }
 
     nonisolated func menuNeedsUpdate(_ menu: NSMenu) {

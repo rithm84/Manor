@@ -19,8 +19,10 @@ public final class AppContext {
   public var linkTarget: (route: Route, path: [String], query: [String: String])?
   /// An agent's pending authorization request, shown as a centered dialog over any page.
   public var consentAuthorizationId: String?
-  /// The Pomodoro countdown beside the sidebar entry, set by the Pomodoro module.
-  public var pomodoroBadge: (text: String, paused: Bool)?
+  /// The timer belongs to the signed-in account so closing the window keeps the menu bar ticking.
+  let pomodoro = PomodoroStore()
+  /// The sidebar also shows a paused timer. The menu bar only shows running sessions.
+  var pomodoroBadge: (text: String, paused: Bool)?
 
   public init(session: ManorSession, gateway: Gateway, account: ManorAccount, toasts: ToastCenter) {
     self.session = session

@@ -46,6 +46,13 @@ public final class AlfredHost {
     private var overlay: OverlayController?
     private var hotkeys: HotkeyCenter?
     private var statusMenu: StatusMenu?
+
+    /// The app supplies the same formatted countdown that it shows in the sidebar.
+    public var pomodoroCountdown: String? {
+        didSet {
+            if pomodoroCountdown != oldValue { statusMenu?.refresh() }
+        }
+    }
     private var settingsModel: AlfredSettingsModel?
     private var actions: Actions?
 
@@ -95,7 +102,8 @@ public final class AlfredHost {
         }
         hotkeys.register(HotkeyAction.actions(for: mode))
         self.hotkeys = hotkeys
-        statusMenu = StatusMenu(state: state, actions: { [weak self] in self?.actions })
+        statusMenu = StatusMenu(state: state, actions: { [weak self] in self?.actions },
+                                countdown: { [weak self] in self?.pomodoroCountdown })
         state.onModeChange = { [weak self] mode in
             self?.hotkeys?.register(HotkeyAction.actions(for: mode))
             self?.statusMenu?.refresh()
