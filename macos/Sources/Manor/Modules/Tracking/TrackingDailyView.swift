@@ -11,6 +11,7 @@ struct TrackingDailyView: View {
   let onOpen: (String) -> Void
   let onStatus: (String, HabitLifecycleStatus) -> Void
   let onRetire: (String) -> Void
+  let onDelete: (HabitDefinition) -> Void
   let onNewHabit: () -> Void
   @State private var archiveOpen = false
   @State private var width: CGFloat = 900
@@ -163,6 +164,7 @@ struct TrackingDailyView: View {
         .contentShape(Rectangle())
       }
       .buttonStyle(.plain)
+      .accessibilityIdentifier("habits.archived")
       .accessibilityLabel("Archived, \(daily.archived.count)")
       .accessibilityValue(archiveOpen ? "Expanded" : "Collapsed")
       if archiveOpen {
@@ -176,6 +178,8 @@ struct TrackingDailyView: View {
               }
               .buttonStyle(.plain)
               Button("Reactivate") { onStatus(habit.id, .active) }.buttonStyle(.manor(.ghost, size: .small))
+              IconButton("trash", label: "Permanently delete \(habit.name)…") { onDelete(habit) }
+                .accessibilityIdentifier("habit.delete.\(habit.id)")
             }
             .padding(.horizontal, Space.s4)
             .padding(.vertical, Space.s2)

@@ -221,10 +221,17 @@
       "sha256": "f487a98650a90ddceb774ee22db6ff188b67dfb9e02a2c8a980ca8e369e87898",
       "staging_state": "applied_and_recorded",
       "production_state": "applied_and_recorded"
+    },
+    {
+      "file": "supabase/migrations/20261213192000_purge_archived_habit.sql",
+      "sha256": "e2aa9f305260947bda5b565dcd16b6054fb3c04c26c67b024d7015750bc22233",
+      "staging_state": "applied_and_recorded",
+      "production_state": "applied_and_recorded"
     }
   ],
   "validation": {
     "sql_rollback_passed": [
+      "purge_habit",
       "web_commands",
       "signup_gate",
       "mcp_authorization",

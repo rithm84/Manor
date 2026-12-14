@@ -52,6 +52,7 @@ public enum ManorTables {
     (["resolve_note_suggestions"], ["note_pages", "note_versions", "note_suggestions"]),
     (["create_application", "update_application", "change_application_stage", "trash_application", "restore_application", "add_job_listing"], ["job_roles", "job_stage_transitions"]),
     (["create_habit", "update_habit", "set_habit_status", "log_habit", "clear_habit_entry", "apply_habit_freeze", "clear_habit_freeze", "reorder_habits"], ["habits", "habit_lifecycle", "habit_entries", "habit_freeze_intents", "habit_freeze_usage", "habit_freeze_grants", "habit_month_pools"]),
+    (["purge_habit"], ["habits", "habit_lifecycle", "habit_entries", "habit_freeze_intents", "habit_freeze_usage", "weekly_reviews"]),
     (["log_daily_ratings", "correct_mood_focus_history"], ["mood_focus_entries"]),
     (["start_pomodoro_session", "pause_pomodoro_session", "resume_pomodoro_session", "end_pomodoro_session", "update_pomodoro_session", "delete_pomodoro_session", "log_pomodoro_session"], ["pomodoro_sessions"]),
     (["save_pomodoro_settings"], ["profiles"]),

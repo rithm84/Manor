@@ -58,6 +58,7 @@ struct HabitRowView: View {
       }
     } else {
       HabitQuantizedControl(name: definition.name, targetLabel: definition.targetLabel ?? "", value: habit.value, onChange: onLog)
+        .accessibilityIdentifier("habit.progress.\(habit.id)")
     }
   }
 
@@ -189,25 +190,21 @@ struct HabitQuantizedControl: View {
   private var backward: Int { HabitRules.shifted(ladder, from: shown, by: -1) }
 
   var body: some View {
+    let stroke = Space.s1 * 0.75
+    let ring = Circle().inset(by: stroke / 2)
     ZStack {
-      Circle().fill(Palette.surfaceSoft)
-      Circle()
-        .trim(from: 0, to: CGFloat(shown) / 100)
-        .stroke(Palette.completion, style: StrokeStyle(lineWidth: 6, lineCap: .butt))
+      ring.stroke(Palette.surfaceStrong, lineWidth: stroke)
+      ring.trim(from: 0, to: CGFloat(shown) / 100)
+        .stroke(Palette.completion, style: StrokeStyle(lineWidth: stroke, lineCap: .round))
         .rotationEffect(.degrees(-90))
-        .padding(1.5)
-      Circle().fill(Palette.surfaceCard).padding(4.5)
-      Circle().strokeBorder(shown == 100 ? Palette.completion : Palette.surfaceStrong, lineWidth: 1.5)
-      Group {
-        if shown == 100 {
-          Image(systemName: "checkmark").font(.system(size: 10, weight: .bold))
-        } else {
-          Text("\(shown)").font(.ui(Typography.Size.xs, weight: .semibold)).tabular().minimumScaleFactor(0.8)
-        }
+      if shown == 100 {
+        Image(systemName: "checkmark").font(.ui(Typography.Size.sm, weight: .bold))
+      } else {
+        Text("\(shown)").font(.ui(Typography.Size.xs, weight: .semibold)).tabular()
       }
-      .foregroundStyle(Palette.completion)
     }
-    .frame(width: 26, height: 26)
+    .foregroundStyle(shown == 0 ? Palette.inkMuted : Palette.completion)
+    .frame(width: Space.s6 + Space.s1, height: Space.s6 + Space.s1)
     .animation(Motion.base, value: shown)
     .contentShape(Circle())
     .onTapGesture { step(NSEvent.modifierFlags.contains(.shift) ? backward : forward) }

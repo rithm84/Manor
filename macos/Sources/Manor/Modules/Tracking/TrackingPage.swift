@@ -41,6 +41,8 @@ struct TrackingContent: View {
   @State private var editor: HabitEditorModel?
   @State private var retireId: String?
   @State private var retiring = false
+  @State private var deletion: HabitDefinition?
+  @State private var deleting = false
   @State private var dayEditor: DayEditorDraft?
   @State private var confirmDayDiscard = false
 
@@ -109,6 +111,16 @@ struct TrackingContent: View {
       )
       .disabled(retiring)
     }
+    .manorDialog(item: $deletion, width: 420, onDismiss: { if !deleting { deletion = nil } }) { habit in
+      ConfirmPanel(
+        title: "Permanently delete “\(habit.name)”?",
+        message: "This removes all check-ins, streaks, freezes, and weekly reviews that used this habit. You can’t undo this.",
+        confirmLabel: "Delete permanently", destructive: true,
+        onCancel: { deletion = nil },
+        onConfirm: { confirmDelete(habit) }
+      )
+      .disabled(deleting)
+    }
     .manorDialog(item: $dayEditor, width: 660, onDismiss: requestCloseDay) { draft in
       DayEditorPanel(
         draft: Binding(get: { dayEditor ?? draft }, set: { dayEditor = $0 }),
@@ -137,7 +149,8 @@ struct TrackingContent: View {
           case .daily:
             TrackingDailyView(
               habits: habits, moodFocus: moodFocus, today: today,
-              onOpen: openDetail, onStatus: setStatus, onRetire: { retireId = $0 }, onNewHabit: { openEditor(nil) }
+              onOpen: openDetail, onStatus: setStatus, onRetire: { retireId = $0 },
+              onDelete: { deletion = $0 }, onNewHabit: { openEditor(nil) }
             )
           case .history:
             TrackingHistoryView(
@@ -250,6 +263,22 @@ struct TrackingContent: View {
     Task {
       if await changeStatus(id, .retired) { retireId = nil }
       retiring = false
+    }
+  }
+
+  private func confirmDelete(_ habit: HabitDefinition) {
+    guard !deleting else { return }
+    deleting = true
+    Task {
+      defer { deleting = false; deletion = nil }
+      do {
+        try await habits.deleteArchived(habit)
+        context.toasts.show("Habit deleted permanently")
+      } catch {
+        let message = "Could not delete the habit. \(HabitsStore.message(error))"
+        habits.errorMessage = message
+        context.toasts.show(message)
+      }
     }
   }
 

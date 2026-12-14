@@ -230,6 +230,12 @@ final class HabitsStore {
     return result.map { $0.habit(habitId)?.name ?? "Habit" }
   }
 
+  func deleteArchived(_ habit: HabitDefinition) async throws {
+    let loaded = try await service.deleteArchived(habit)
+    if loaded.isLatest { apply(loaded.state) }
+    errorMessage = nil
+  }
+
   /// Creates or updates a habit; throws so the editor can show the failure beside the form.
   func save(_ draft: HabitDraft, editing habitId: String?) async throws {
     let loaded: HabitsService.Loaded

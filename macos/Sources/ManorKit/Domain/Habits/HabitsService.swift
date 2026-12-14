@@ -101,6 +101,17 @@ public final class HabitsService {
     }
   }
 
+  /// Keep the revision the user confirmed, even if another device changes the habit while the dialog is open.
+  public func deleteArchived(_ habit: HabitDefinition) async throws -> Loaded {
+    guard let revision = habit.revision, revision > 0 else { throw HabitsDataError("Reload the habit before deleting it.") }
+    return try await serialize { [self] in
+      try await gateway.command("purge_habit", [
+        "id": .string(habit.id), "expected_revision": .number(Double(revision))
+      ])
+      return try await load()
+    }
+  }
+
   public func applyFreeze(habitId: String, date: String) async throws -> Loaded {
     try await freezeCommand("apply_habit_freeze", habitId: habitId, date: date)
   }

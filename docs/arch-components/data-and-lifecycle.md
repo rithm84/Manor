@@ -1,6 +1,6 @@
 # Data and lifecycle
 
-_Last updated: 2026-11-17_
+_Last updated: 2026-12-13_
 
 [Back to Manor architecture](../ARCHITECTURE.md)
 
@@ -47,3 +47,5 @@ A deletion timestamp and server-computed eligibility implement seven-day Trash f
 After seven days, the maintenance job writes content-free tombstones to the purge ledger and waits until a backup has acknowledged the ledger (see [backups and recovery](backups-and-recovery.md)). Purge then removes source rows and content-bearing derivatives: document versions, files with no surviving references, text and vector indexes, action payloads, receipt payloads, queued job inputs, and stored errors containing source text. Action history keeps structure and loses titles and text. Compact receipts keep deduplication metadata but never return purged content on retry. Purge progress is persisted, so an incomplete step retries with an explicit failure status.
 
 A note in Trash can also be deleted permanently on request. `purge_note` writes tombstones for the note and its trashed subpages and runs the same per-object purge in one transaction, without the seven-day wait or the backup acknowledgement, because the deletion is explicit. It is a user action only; the agent catalog offers Trash and restore, not purge.
+
+`purge_habit` accepts only the signed-in owner’s confirmed revision of a habit retired on the account’s current date. The transaction records a tombstone, deletes the habit and its dependent rows, removes its action history, scrubs receipts, and invalidates review snapshots. It deletes entire weekly reviews that used the habit because their generated text can contain its history. A single anonymous deletion event tells other devices to sync. Isolated recovery applies the same deletion to restored data.
