@@ -2,8 +2,8 @@ import ManorKit
 import Observation
 import SwiftUI
 
-/// Notes on iPhone: the account's folders and pages through the shared `NotesService`, which protects every draft on
-/// the phone before it syncs and merges edits made elsewhere, exactly as on the Mac.
+/// Notes on iPhone, read-only: the account's folders and pages through the shared `NotesService`. Drafts left by an
+/// earlier version that could edit are still synced on launch and guarded at sign-out.
 @MainActor
 @Observable
 final class NotesPhoneStore {
@@ -44,54 +44,6 @@ final class NotesPhoneStore {
   }
 
   func page(_ id: String) -> NotePage? { state.pages.first { $0.id == id } }
-
-  /// A new, empty note at the top of the list; returns its id.
-  func create(in folderId: String?) async -> String? {
-    guard let service else { return nil }
-    do {
-      let created = try await service.createPage(title: "", folderId: folderId, parentPageId: nil,
-                                                 blocks: NoteDocumentCoding.json(from: [NoteSchema.paragraph()]))
-      state = created.state
-      return created.id
-    } catch {
-      self.error = error.localizedDescription
-      return nil
-    }
-  }
-
-  func setFavorite(_ page: NotePage, _ favorite: Bool) async {
-    guard let service else { return }
-    do { state = try await service.setFavorite(id: page.id, favorite: favorite) } catch { self.error = error.localizedDescription }
-  }
-
-  func trash(_ page: NotePage, toasts: ToastCenter) async {
-    guard let service else { return }
-    do {
-      state = try await service.trashPages([page.id])
-      toasts.showUndoable("Note moved to Trash", undoName: "Move to Trash") { [weak self] in
-        Task {
-          guard let self, let service = self.service else { return }
-          if let restored = try? await service.restorePages([page.id]) { self.state = restored }
-        }
-      }
-    } catch {
-      self.error = error.localizedDescription
-    }
-  }
-
-  /// Protects the draft on the phone, then sends it. A failed send keeps the draft protected for the next try.
-  func save(id: String, title: String, blocks: [NoteBlock]) async {
-    guard let service else { return }
-    let content = NoteContent(id: id, title: title, blocks: NoteDocumentCoding.json(from: blocks))
-    do {
-      try await service.protectDraft(content)
-      let page = try await service.updatePage(content)
-      if let index = state.pages.firstIndex(where: { $0.id == page.id }) { state.pages[index] = page }
-      error = nil
-    } catch {
-      self.error = error.localizedDescription
-    }
-  }
 }
 
 /// One Notes service per account, shared by the store and the sign-out guard.

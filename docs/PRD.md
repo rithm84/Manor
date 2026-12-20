@@ -1,6 +1,6 @@
 # Manor PRD
 
-_Last updated: 2026-12-19_
+_Last updated: 2026-12-20_
 
 This page defines what Manor does: its scope, behavior, business rules, and vocabulary. It states the current product only. The dated history of how each rule was decided is in [product decisions](DECISIONS.md), the technical design is in the [architecture](ARCHITECTURE.md), and the visual direction is in the [design charter](DESIGN.md).
 
@@ -65,7 +65,7 @@ Manor for iPhone is a native SwiftUI app for iOS 26.1 and later, on iPhone only.
 - **Tracking** shows today's check-in and habits; past days are reached from the day picker, with no separate history page.
 - **Focus** runs the Pomodoro timer, which stays reachable from the tab bar while a session runs.
 - **Jobs** shows the pipeline by stage and its flow, with listings one tap away.
-- **Library** holds Notes, which you read and edit as plain text blocks, and Bookmarks.
+- **Library** holds Notes, read-only with their formatting, and Bookmarks. You write and edit notes on the Mac.
 - **Settings** covers the account, appearance, and signing out.
 
 Problems, Alfred, agent connections, and integrations stay on the Mac. Production and staging iPhone apps are separate, like the Mac apps.

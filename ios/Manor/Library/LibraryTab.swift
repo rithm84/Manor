@@ -44,10 +44,10 @@ enum LibrarySection: String, CaseIterable, Identifiable {
   var id: String { rawValue }
 }
 
-/// The notes list: search, a scope menu (all, favorites, recent, folders, archived, trash), and a new-note button.
+/// The notes list, read-only: search and a scope menu (all, favorites, recent, folders, archived, trash). Writing
+/// happens on the Mac.
 struct NotesListView: View {
   let store: NotesPhoneStore
-  @Environment(AppContext.self) private var context
   @State private var query = ""
   @State private var scope = NotesScope.all
   @Binding var path: [String]
@@ -62,7 +62,7 @@ struct NotesListView: View {
       // In the list, under the scope menu, so an empty scope never hides the way back to the others.
       if store.loaded, pages.isEmpty {
         Group {
-          if query.isEmpty { ContentUnavailableView("No notes here", systemImage: "note.text", description: Text("Notes you write on any device show up here.")) }
+          if query.isEmpty { ContentUnavailableView("No notes here", systemImage: "note.text", description: Text("Notes you write on your Mac show up here.")) }
           else { ContentUnavailableView.search(text: query) }
         }
         .listRowSeparator(.hidden)
@@ -85,33 +85,12 @@ struct NotesListView: View {
           }
           .padding(.vertical, 2)
         }
-        .swipeActions(edge: .leading) {
-          Button { Task { await store.setFavorite(page, !page.favorite) } } label: {
-            Label(page.favorite ? "Unfavorite" : "Favorite", systemImage: page.favorite ? "star.slash" : "star")
-          }
-          .tint(Palette.gold)
-        }
-        .swipeActions(edge: .trailing) {
-          if scope != .trash {
-            Button(role: .destructive) { Task { await store.trash(page, toasts: context.toasts) } } label: { Label("Trash", systemImage: "trash") }
-          }
-        }
       }
     }
     .listStyle(.plain)
     .searchable(text: $query, prompt: "Search notes")
     .refreshable { await store.reload() }
-    .navigationDestination(for: String.self) { id in NoteEditorView(store: store, noteId: id) }
-    .toolbar {
-      // In the top bar: a bottom toolbar would sit under the tab bar and never show.
-      ToolbarItem(placement: .topBarTrailing) {
-        Button {
-          Task { if let id = await store.create(in: scope.folderId) { path.append(id) } }
-        } label: { Image(systemName: "square.and.pencil") }
-          .accessibilityLabel("New note")
-          .disabled(!scope.canCreate)
-      }
-    }
+    .navigationDestination(for: String.self) { id in NoteReaderView(store: store, noteId: id) }
   }
 
   private var scopeLabel: String {

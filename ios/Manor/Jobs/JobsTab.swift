@@ -42,12 +42,18 @@ private struct JobsScreen: View {
   @AppStorage("phone.jobs.mode") private var mode = JobsMode.board
   @State private var sheet: RoleSheet?
   @State private var collapsed: Set<JobColumn> = []
+  /// The flow is built the first time it's shown, then kept.
+  @State private var flowBuilt = false
 
   var body: some View {
-    Group {
-      switch mode {
-      case .board: board
-      case .flow: JobFlowView(data: store.flowData)
+    // Both views stay alive and only the shown one is visible, so switching doesn't rebuild either and stall the
+    // switch's animation.
+    ZStack {
+      board.shown(mode == .board)
+      if flowBuilt || mode == .flow {
+        JobFlowView(data: store.flowData)
+          .shown(mode == .flow)
+          .onAppear { flowBuilt = true }
       }
     }
     .navigationTitle(mode.rawValue)

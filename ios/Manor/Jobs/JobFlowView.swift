@@ -25,10 +25,23 @@ struct JobFlowView: View {
       }
       .padding(Space.s4)
     }
+    // The board's background, so switching between the two doesn't flash the whole screen.
+    .background(Color(.systemGroupedBackground))
   }
 
-  private var depth: Int { Set(layoutPreview.nodes.map { Int($0.rect.minX) }).count }
-  private var layoutPreview: JobFlowLayout { JobFlowLayout(data: data, size: CGSize(width: 1000, height: 340)) }
+  /// How many levels the flow has, which sets the chart's height. Counted from the links rather than a full layout.
+  private var depth: Int {
+    var level: [JobFlowStage: Int] = [:]
+    var changed = true
+    while changed {
+      changed = false
+      for link in data.links where (level[link.target] ?? 0) < (level[link.source] ?? 0) + 1 {
+        level[link.target] = (level[link.source] ?? 0) + 1
+        changed = true
+      }
+    }
+    return (level.values.max() ?? 0) + 1
+  }
 
   private var summary: String {
     let responded = data.links.filter { $0.source == .applied && $0.target == .responded }.reduce(0) { $0 + $1.value }

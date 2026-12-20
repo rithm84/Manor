@@ -1,6 +1,6 @@
 # Manor product decisions
 
-_Last updated: 2026-12-19_
+_Last updated: 2026-12-20_
 
 This page is the dated record of Manor's product decisions. The [PRD](PRD.md) states the behavior those decisions produce today, and the [architecture](ARCHITECTURE.md) records the technical design. When a decision changes behavior, the PRD changes in the same edit, so the two pages always agree.
 
@@ -52,6 +52,7 @@ Each entry names the decision and, in parentheses, the PRD sections it shapes. A
 | 2026-12-19 | Manor gets a native iPhone app for iOS 26.1 and later, iPhone only, with five tabs: Home (tasks with the schedule and every task one tap away), Tracking, Focus, Jobs (stages and flow, listings one tap away), and Library (Notes and Bookmarks), plus basic Settings. History pages, Problems, Alfred, and connection management stay on the Mac, and development runs against staging ([platform](PRD.md#platform)). |
 | 2026-12-19 | On iPhone, object details open as native sheets rather than centered dialogs ([surfaces](PRD.md#surfaces)). |
 | 2026-12-19 | Moving a task to Trash removes its scratch blocks, so the timeline never shows a block for a deleted task; restoring the task doesn't bring them back ([Home and tasks](PRD.md#home-and-tasks)). |
+| 2026-12-20 | Notes on iPhone are read-only: you read notes with their formatting on the phone and write them on the Mac ([platform](PRD.md#platform)). |
 
 ## Modules
 
