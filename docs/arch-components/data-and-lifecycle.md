@@ -1,6 +1,6 @@
 # Data and lifecycle
 
-_Last updated: 2026-12-13_
+_Last updated: 2026-12-19_
 
 [Back to Manor architecture](../ARCHITECTURE.md)
 
@@ -42,7 +42,7 @@ Postgres text search handles exact retrieval and pgvector handles semantic retri
 
 ## Trash and purge
 
-A deletion timestamp and server-computed eligibility implement seven-day Trash for tasks, applications, and notes. Queries and workers exclude trashed content unless they operate on recovery. Parent and child restore relationships are kept, and a stale queue can't recreate a deleted record.
+A deletion timestamp and server-computed eligibility implement seven-day Trash for tasks, applications, and notes. Queries and workers exclude trashed content unless they operate on recovery. Parent and child restore relationships are kept, and a stale queue can't recreate a deleted record. Trashing a task deletes its scratch blocks in the same transaction, through a trigger on `tasks`, so every path (the app, Alfred, and agents) behaves the same; restore doesn't recreate them.
 
 After seven days, the maintenance job writes content-free tombstones to the purge ledger and waits until a backup has acknowledged the ledger (see [backups and recovery](backups-and-recovery.md)). Purge then removes source rows and content-bearing derivatives: document versions, files with no surviving references, text and vector indexes, action payloads, receipt payloads, queued job inputs, and stored errors containing source text. Action history keeps structure and loses titles and text. Compact receipts keep deduplication metadata but never return purged content on retry. Purge progress is persisted, so an incomplete step retries with an explicit failure status.
 

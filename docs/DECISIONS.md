@@ -51,6 +51,7 @@ Each entry names the decision and, in parentheses, the PRD sections it shapes. A
 | 2026-11-18 | With Manor in front, Alfred's shortcut opens Alfred inside Manor, where it acts on your records when you ask, through the same commands the pages use; each action offers Undo and irreversible ones ask first. Codex remains the agent for everything outside the app ([Alfred in Manor](PRD.md#alfred-in-manor), [scope](PRD.md#scope)). |
 | 2026-12-19 | Manor gets a native iPhone app for iOS 26.1 and later, iPhone only, with five tabs: Home (tasks with the schedule and every task one tap away), Tracking, Focus, Jobs (stages and flow, listings one tap away), and Library (Notes and Bookmarks), plus basic Settings. History pages, Problems, Alfred, and connection management stay on the Mac, and development runs against staging ([platform](PRD.md#platform)). |
 | 2026-12-19 | On iPhone, object details open as native sheets rather than centered dialogs ([surfaces](PRD.md#surfaces)). |
+| 2026-12-19 | Moving a task to Trash removes its scratch blocks, so the timeline never shows a block for a deleted task; restoring the task doesn't bring them back ([Home and tasks](PRD.md#home-and-tasks)). |
 
 ## Modules
 
