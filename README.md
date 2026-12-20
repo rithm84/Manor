@@ -124,7 +124,8 @@ A bundle needs `macos/config/<environment>.env` with `SUPABASE_URL` and the publ
 ## Repository layout
 
 ```
-macos/                 The native app: Swift package, scripts, resources, tests
+macos/                 The native Mac app: Swift package, scripts, resources, tests
+ios/                   The iPhone app: XcodeGen project, screens, assets
 supabase/              Migrations, Edge Functions (MCP, problem runner, files, integrations, workers), SQL tests
 site/                  The OAuth consent bridge page, deployed to GitHub Pages
 tools/problem-import/  Catalog import, snapshot, and duplicate-merge tooling

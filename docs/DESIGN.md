@@ -1,6 +1,6 @@
 # Manor design charter
 
-_Last updated: 2026-11-18_
+_Last updated: 2026-12-19_
 
 This page defines Manor's visual and interaction direction for the native Mac app. Product behavior is in the [PRD](PRD.md); the tokens and components that implement this charter are in the [design system](arch-components/design-system.md) slice.
 
@@ -53,7 +53,7 @@ Manor follows the system's accessibility settings throughout: Increase Contrast 
 
 Each button, menu row, property editor, tooltip, date picker, dialog, filter, table, chart legend, empty state, and focus treatment has one shared recipe.
 
-- **Object details are centered dialogs.** Side peeks, drawers, sheets, right-edge panels, and detail rails are not used for object details. Page layouts, the sidebar, inline popovers, menus, and tooltips are separate purposes.
+- **Object details are centered dialogs.** Side peeks, drawers, sheets, right-edge panels, and detail rails are not used for object details. Page layouts, the sidebar, inline popovers, menus, and tooltips are separate purposes. iPhone is the exception, described in [iPhone](#iphone).
 - **Dialogs** use compact property rows with the label in a stable column and the control beside it. Common properties stay visible; conditional ones expand in place inside a scrolling body. Each dialog has a plain title, a close control at the top right, a neutral Cancel, and one primary action. Dismissing unsaved changes asks first, a failed save keeps the draft with an actionable error, and destructive actions confirm when Undo isn't available.
 - **Undo over confirmation.** Reversible destructive actions, such as completing or deleting a task or archiving a habit, act at once and offer Undo; confirmations are for actions that can't be undone.
 - **Popovers** are their own dismissal layer: Escape and an outside click close the topmost popover first and return focus to its trigger without discarding the parent's draft. Popovers stay on screen and anchor next to the object they edit.
@@ -73,6 +73,17 @@ Alfred blocks in notes render in the document's own typography and colors, and t
 ## Alfred
 
 Alfred's notch card is the one deliberately dark surface in Manor: a black, hardware-style card that springs from the notch and folds back, so it reads as part of the Mac rather than a window. Its type follows Manor's scale, its answer text size is adjustable, and its diagrams and generative UI use the same contrast rules as the rest of the app.
+
+## iPhone
+
+The iPhone app shares the palette, the Outfit and SF Pro pairing, spacing, and motion with the Mac, and follows iOS rather than imitating the Mac's layout.
+
+- **One column.** Boards become sectioned lists, one section per status or stage, and the Jobs flow runs top to bottom. Secondary views, such as the schedule, every task, and listings, sit one tap away instead of on screen by default.
+- **Tab bar and navigation.** Five tabs hold the modules; the tab bar shrinks while you scroll. The account button in each page's navigation bar opens Settings.
+- **Sheets for details.** Creating or editing a task, habit, role, block, or bookmark opens a native sheet with a form. Dismissing a sheet with unsaved changes asks first.
+- **Touch in place of pointer.** Swipe actions and context menus replace drag and hover. Swipes offer the common action, such as completing or moving a task, and the menu holds the rest.
+- **Glass only on chrome.** Liquid Glass is for the tab bar, navigation bar, the running timer above the tab bar, and toasts; content stays on solid surfaces.
+- **Dynamic Type.** Text follows the reader's text size: SF Pro text styles for interface and body text, and Outfit for titles at the size of the style it stands in for.
 
 ## Motion
 

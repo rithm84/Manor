@@ -1,4 +1,8 @@
+#if canImport(AppKit)
 import AppKit
+#else
+import UIKit
+#endif
 import AuthenticationServices
 import Foundation
 
@@ -36,7 +40,14 @@ final class OAuthWebSession: NSObject, ASWebAuthenticationPresentationContextPro
   }
 
   nonisolated func presentationAnchor(for session: ASWebAuthenticationSession) -> ASPresentationAnchor {
+    #if canImport(AppKit)
     let anchor: @MainActor () -> ASPresentationAnchor = { NSApp.keyWindow ?? NSApp.mainWindow ?? NSApp.windows.first ?? ASPresentationAnchor() }
+    #else
+    let anchor: @MainActor () -> ASPresentationAnchor = {
+      let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+      return scenes.flatMap(\.windows).first(where: \.isKeyWindow) ?? scenes.first?.windows.first ?? ASPresentationAnchor()
+    }
+    #endif
     if Thread.isMainThread { return MainActor.assumeIsolated(anchor) }
     return DispatchQueue.main.sync { MainActor.assumeIsolated(anchor) }
   }

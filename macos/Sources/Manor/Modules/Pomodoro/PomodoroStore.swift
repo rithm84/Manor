@@ -1,5 +1,10 @@
+// Shared with the iPhone app (ios/): Alfred's menu bar countdown, Mac wake events, and the chime are macOS only.
+#if canImport(AppKit)
 import Alfred
 import AppKit
+#else
+import UIKit
+#endif
 import Foundation
 import ManorKit
 import Observation
@@ -69,10 +74,14 @@ final class PomodoroStore {
         for await _ in changes { await self?.load() }
       }
       group.addTask { @MainActor [weak self] in
-        // A Mac waking from sleep resumes mid-session; tick at once rather than on the next second.
-        for await _ in NSWorkspace.shared.notificationCenter.notifications(named: NSWorkspace.didWakeNotification) {
-          self?.tick()
-        }
+        // A Mac waking from sleep (or a phone returning to the app) resumes mid-session; tick at once rather than
+        // on the next second.
+        #if canImport(AppKit)
+        let wakes = NSWorkspace.shared.notificationCenter.notifications(named: NSWorkspace.didWakeNotification)
+        #else
+        let wakes = NotificationCenter.default.notifications(named: UIApplication.willEnterForegroundNotification)
+        #endif
+        for await _ in wakes { self?.tick() }
       }
     }
   }
@@ -83,7 +92,9 @@ final class PomodoroStore {
     autoStart?.cancel()
     context?.pomodoroBadge = nil
     context = nil
+    #if canImport(AppKit)
     AlfredHost.shared.pomodoroCountdown = nil
+    #endif
   }
 
   func load() async {
@@ -147,7 +158,9 @@ final class PomodoroStore {
     }
     if context.pomodoroBadge?.text != badge?.text || context.pomodoroBadge?.paused != badge?.paused {
       context.pomodoroBadge = badge
+      #if canImport(AppKit)
       AlfredHost.shared.pomodoroCountdown = badge?.paused == false ? badge?.text : nil
+      #endif
     }
   }
 
@@ -165,7 +178,11 @@ final class PomodoroStore {
         }
         if let finished = self.sessions.first(where: { $0.id == id }), finished.isFinished {
           self.ended = finished
+          #if canImport(AppKit)
           PomodoroSound.playChime(kind == .focus ? .focus : .rest)
+          #else
+          _ = kind
+          #endif
           self.scheduleAutoStart()
         }
       } catch {

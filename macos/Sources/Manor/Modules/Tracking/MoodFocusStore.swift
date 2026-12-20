@@ -1,4 +1,8 @@
+#if canImport(AppKit)
 import AppKit
+#else
+import UIKit
+#endif
 import Foundation
 import ManorKit
 import Observation
@@ -9,6 +13,12 @@ import Observation
 @MainActor
 @Observable
 final class MoodFocusStore {
+  #if canImport(AppKit)
+  private static let didBecomeActive = NSApplication.didBecomeActiveNotification
+  #else
+  private static let didBecomeActive = UIApplication.didBecomeActiveNotification
+  #endif
+
   /// Committed and optimistic records merged, newest information first. The page reads only this.
   private(set) var entries: [MoodFocusEntry] = []
   private(set) var today: String = ""
@@ -33,7 +43,7 @@ final class MoodFocusStore {
       }
       group.addTask { @MainActor [weak self] in
         // The account's day can turn over while the page stays open.
-        for await _ in NotificationCenter.default.notifications(named: NSApplication.didBecomeActiveNotification) {
+        for await _ in NotificationCenter.default.notifications(named: Self.didBecomeActive) {
           self?.refreshToday()
         }
       }

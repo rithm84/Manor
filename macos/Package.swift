@@ -3,7 +3,8 @@ import PackageDescription
 
 let package = Package(
   name: "Manor",
-  platforms: [.macOS(.v15)],
+  // ManorKit also builds for iOS, for the iPhone app in ios/; the app and Alfred targets are macOS only.
+  platforms: [.macOS(.v15), .iOS("26.0")],
   products: [
     .executable(name: "Manor", targets: ["Manor"]),
     .library(name: "ManorKit", targets: ["ManorKit"])

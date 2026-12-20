@@ -1,8 +1,8 @@
 # Manor architecture
 
-_Last updated: 2026-11-21_
+_Last updated: 2026-12-19_
 
-Manor is a native Mac app backed by one Supabase project per environment. The app reads your account from a copy kept on the Mac and writes every change through one transactional command boundary that agents share. This page maps the system and how its parts relate. The linked component slices under [arch-components](arch-components/) carry the detailed contracts, limits, and failure rules. The [PRD](PRD.md) owns product behavior and vocabulary, and the [design charter](DESIGN.md) owns the visual direction.
+Manor is a native Mac app, with an iPhone app alongside it, backed by one Supabase project per environment. The Mac app reads your account from a copy kept on the Mac and writes every change through one transactional command boundary that agents share. This page maps the system and how its parts relate. The linked component slices under [arch-components](arch-components/) carry the detailed contracts, limits, and failure rules. The [PRD](PRD.md) owns product behavior and vocabulary, and the [design charter](DESIGN.md) owns the visual direction.
 
 ## Diagram key
 
@@ -31,6 +31,7 @@ Agents never reach Postgres directly. They call the `manor-mcp` Edge Function wi
 |---|---|
 | App shell, modules, design system | Swift 6 toolchain, SwiftUI and AppKit, macOS 15 and later, Liquid Glass on macOS 26 |
 | Core library (`ManorKit`) | Domain types and rules, the gateway, the local mirror on GRDB and SQLite, files, auth through `supabase-swift` |
+| iPhone app | SwiftUI for iOS 26.1 and later, an XcodeGen project in `ios/` that links `ManorKit` and compiles the Mac app's shared stores and design tokens |
 | Alfred | A separate Swift target with no package dependencies and no dependency on `ManorKit`; it links ScreenCaptureKit, AVFoundation, and Carbon |
 | Notes rendering extras | `swift-markdown` for Markdown, a vendored SwiftMath for equations |
 | Backend | Supabase Postgres, Auth, Storage, Realtime, Cron, and Deno Edge Functions; migrations in `supabase/migrations/` |
@@ -42,6 +43,7 @@ Agents never reach Postgres directly. They call the `manor-mcp` Edge Function wi
 | Area | Detailed architecture |
 |---|---|
 | The Mac app | [App shell and navigation](arch-components/app-shell-and-navigation.md), [design system](arch-components/design-system.md), [auth and deep links](arch-components/auth-and-deep-links.md) |
+| The iPhone app | [iPhone app](arch-components/ios-app.md) |
 | Data path | [Gateway and commands](arch-components/gateway-and-commands.md), [local mirror and sync](arch-components/local-mirror-and-sync.md), [data and lifecycle](arch-components/data-and-lifecycle.md), [files and uploads](arch-components/files-and-uploads.md) |
 | Modules | [Notes editor and document format](arch-components/notes-editor.md), [Notes drafts and saves](arch-components/notes-drafts-and-saves.md), [problems library and execution](arch-components/problems.md), [Tracking and Pomodoro](arch-components/tracking.md), [Jobs](arch-components/jobs.md) |
 | Assistants and agents | [Alfred](arch-components/alfred.md), [agents and MCP tools](arch-components/agents-and-mcp-tools.md) |
@@ -94,6 +96,7 @@ Staging and production are separate Supabase projects with independent accounts,
 | Bundle identifier | `app.manor.desktop` | `app.manor.desktop.staging` |
 | URL scheme | `manor` | `manor-staging` |
 | Update feed | Latest GitHub release | The rolling `staging` prerelease |
+| iPhone bundle identifier | `app.manor.ios` | `app.manor.ios.staging` |
 
 A build carries its Supabase URL, publishable key, URL scheme, environment, update feed, and update public key in `Info.plist`, written by the build script from `macos/config/<environment>.env`, which git ignores. An unbundled development run reads `MANOR_SUPABASE_URL`, `MANOR_SUPABASE_KEY`, and `MANOR_URL_SCHEME` from its environment instead. Only publishable values ship in the app; service keys and provider credentials stay in Edge Function secrets.
 

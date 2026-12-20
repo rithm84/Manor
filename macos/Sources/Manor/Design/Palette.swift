@@ -1,9 +1,15 @@
 // Manor's color roles, originally generated from the web tokens. Light and dark are tuned independently and every
 // text and control pairing is checked for WCAG contrast (4.5:1 text, 3:1 control edges) in both themes.
+// The color values are shared with the iPhone app (ios/), which compiles this file with UIKit.
+#if canImport(AppKit)
 import AppKit
+#else
+import UIKit
+#endif
 import SwiftUI
 
 extension Color {
+  #if canImport(AppKit)
   fileprivate static func manor(_ light: (Double, Double, Double, Double), _ dark: (Double, Double, Double, Double), contrastBoost: Double = 0) -> Color {
     Color(nsColor: NSColor(name: nil) { appearance in
       let isDark = appearance.bestMatch(from: [.darkAqua, .aqua, .accessibilityHighContrastDarkAqua, .accessibilityHighContrastAqua])
@@ -17,6 +23,20 @@ extension Color {
       return NSColor(srgbRed: v.0, green: v.1, blue: v.2, alpha: v.3)
     })
   }
+  #else
+  fileprivate static func manor(_ light: (Double, Double, Double, Double), _ dark: (Double, Double, Double, Double), contrastBoost: Double = 0) -> Color {
+    Color(uiColor: UIColor { traits in
+      let isDark = traits.userInterfaceStyle == .dark
+      var v = isDark ? dark : light
+      // Increase Contrast pulls text, borders, and hairlines toward full contrast and makes them opaque.
+      if contrastBoost > 0, traits.accessibilityContrast == .high {
+        let target = isDark ? 1.0 : 0.0
+        v = (v.0 + (target - v.0) * contrastBoost, v.1 + (target - v.1) * contrastBoost, v.2 + (target - v.2) * contrastBoost, 1)
+      }
+      return UIColor(red: v.0, green: v.1, blue: v.2, alpha: v.3)
+    })
+  }
+  #endif
 }
 
 /// Manor's colour roles.

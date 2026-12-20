@@ -1,4 +1,9 @@
+// Shared with the iPhone app (ios/), which compiles this file with UIKit.
+#if canImport(AppKit)
 import AppKit
+#else
+import UIKit
+#endif
 import SwiftUI
 
 /// Spacing, radii, and motion from the token system. Views never carry literal values for these.
@@ -24,7 +29,11 @@ public enum Radius {
 
 public enum Motion {
   /// Reduce Motion replaces movement with a near-instant fade everywhere Manor animates.
+  #if canImport(AppKit)
   private static var reduced: Bool { NSWorkspace.shared.accessibilityDisplayShouldReduceMotion }
+  #else
+  private static var reduced: Bool { UIAccessibility.isReduceMotionEnabled }
+  #endif
   private static func curve(_ duration: Double) -> Animation {
     reduced ? .linear(duration: 0.08) : .timingCurve(0.23, 1, 0.32, 1, duration: duration)
   }

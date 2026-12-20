@@ -1,0 +1,63 @@
+# Manor for iPhone. Generate the Xcode project with `xcodegen generate` (scripts/generate.sh also writes the
+# environment settings first). The app shares ManorKit and a few platform-neutral Mac sources by path.
+name: ManorPhone
+options:
+  bundleIdPrefix: app.manor
+  deploymentTarget:
+    iOS: "26.1"
+  createIntermediateGroups: true
+packages:
+  ManorPackage:
+    path: ../macos
+configFiles:
+  Debug: Config/Environment.xcconfig
+  Release: Config/Environment.xcconfig
+targets:
+  ManorPhone:
+    type: application
+    platform: iOS
+    deploymentTarget: "26.1"
+    sources:
+      - path: Manor
+      - path: Resources
+      # Shared with the Mac app: platform-neutral stores and design tokens.
+      - path: ../macos/Sources/Manor/Design/Palette.swift
+        group: Shared
+      - path: ../macos/Sources/Manor/Design/Metrics.swift
+        group: Shared
+      - path: ../macos/Sources/Manor/Design/Components/Brand.swift
+        group: Shared
+      - path: ../macos/Sources/Manor/Modules/Home/HomeStore.swift
+        group: Shared
+      - path: ../macos/Sources/Manor/Modules/Home/HomeTone.swift
+        group: Shared
+      - path: ../macos/Sources/Manor/Modules/Tracking/HabitsStore.swift
+        group: Shared
+      - path: ../macos/Sources/Manor/Modules/Tracking/MoodFocusStore.swift
+        group: Shared
+      - path: ../macos/Sources/Manor/Modules/Jobs/JobsStore.swift
+        group: Shared
+      - path: ../macos/Sources/Manor/Modules/Pomodoro/PomodoroStore.swift
+        group: Shared
+      - path: ../macos/Sources/Manor/Modules/Bookmarks/BookmarksStore.swift
+        group: Shared
+      - path: ../macos/Sources/Manor/Modules/Settings/SettingsIntegrations.swift
+        group: Shared
+      - path: ../macos/Resources/Fonts/Outfit[wght].ttf
+        group: Shared
+        buildPhase: resources
+    dependencies:
+      - package: ManorPackage
+        product: ManorKit
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(MANOR_BUNDLE_ID)
+        PRODUCT_NAME: $(MANOR_APP_NAME)
+        TARGETED_DEVICE_FAMILY: "1"
+        SWIFT_VERSION: "5.0"
+        GENERATE_INFOPLIST_FILE: NO
+        INFOPLIST_FILE: Manor/Info.plist
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        CODE_SIGN_STYLE: Automatic
+        ENABLE_PREVIEWS: YES

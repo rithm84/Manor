@@ -1,6 +1,6 @@
 # Manor product decisions
 
-_Last updated: 2026-12-13_
+_Last updated: 2026-12-19_
 
 This page is the dated record of Manor's product decisions. The [PRD](PRD.md) states the behavior those decisions produce today, and the [architecture](ARCHITECTURE.md) records the technical design. When a decision changes behavior, the PRD changes in the same edit, so the two pages always agree.
 
@@ -49,6 +49,8 @@ Each entry names the decision and, in parentheses, the PRD sections it shapes. A
 | 2026-11-17 | In Prep mode, quitting Manor from the Dock or with Command-Q hides Manor and leaves Alfred in the menu bar ([Alfred](PRD.md#alfred)). |
 | 2026-11-18 | `/alfred` in Notes opens a composer dialog with images; the result lands in an Alfred block rendered with the note's own block views, and selected text or blocks can be rewritten through a preview that changes nothing until applied ([writing in Notes](PRD.md#writing-in-notes)). |
 | 2026-11-18 | With Manor in front, Alfred's shortcut opens Alfred inside Manor, where it acts on your records when you ask, through the same commands the pages use; each action offers Undo and irreversible ones ask first. Codex remains the agent for everything outside the app ([Alfred in Manor](PRD.md#alfred-in-manor), [scope](PRD.md#scope)). |
+| 2026-12-19 | Manor gets a native iPhone app for iOS 26.1 and later, iPhone only, with five tabs: Home (tasks with the schedule and every task one tap away), Tracking, Focus, Jobs (stages and flow, listings one tap away), and Library (Notes and Bookmarks), plus basic Settings. History pages, Problems, Alfred, and connection management stay on the Mac, and development runs against staging ([platform](PRD.md#platform)). |
+| 2026-12-19 | On iPhone, object details open as native sheets rather than centered dialogs ([surfaces](PRD.md#surfaces)). |
 
 ## Modules
 

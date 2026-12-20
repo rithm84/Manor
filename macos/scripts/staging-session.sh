@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Signs the installed "Manor Staging" app in as a synthetic staging user, without Apple's sign-in page.
 #
-#   scripts/staging-session.sh [email]          (PRINT_LINK=1 prints the link instead of opening it)
+#   scripts/staging-session.sh [email]          (PRINT_LINK=1 prints the link instead of opening it;
+#                                                SIMULATOR=booted signs in the iPhone app in a simulator)
 #
 # Creates the auth user directly in the staging database when it does not exist yet (the signup gate's hook
 # only guards Auth API sign-ups), mints a session from a magic link with the service key, and hands it to the
@@ -50,6 +51,12 @@ FRAGMENT="$(python3 -I -c 'import json,sys,urllib.parse; s=json.load(sys.stdin);
 if [[ -n "${PRINT_LINK:-}" ]]; then
   # For a build on another Mac: print the one-time sign-in link instead of opening it here.
   echo "manor-staging://auth/callback#$FRAGMENT"
+  exit 0
+fi
+if [[ -n "${SIMULATOR:-}" ]]; then
+  # The iPhone app in an iOS Simulator (SIMULATOR=booted, or a simulator's name or UDID).
+  xcrun simctl openurl "$SIMULATOR" "manor-staging://auth/callback#$FRAGMENT"
+  echo "Signed the staging iPhone app in as $EMAIL"
   exit 0
 fi
 open -a "${MANOR_APP:-$(cd "$(dirname "$0")/.." && pwd)/build/Manor Staging.app}" "manor-staging://auth/callback#$FRAGMENT"

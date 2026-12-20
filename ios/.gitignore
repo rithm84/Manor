@@ -1,0 +1,5 @@
+Config/Environment.xcconfig
+build/
+*.xcuserstate
+xcuserdata/
+ManorPhone.xcodeproj/

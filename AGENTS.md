@@ -1,12 +1,12 @@
 # AGENTS
 
-_Last updated: 2026-11-22_
+_Last updated: 2026-12-19_
 
 Operational guide for coding agents working on Manor.
 
 ## Project Overview
 
-Manor is a personal productivity app for macOS. It is a native SwiftUI and AppKit app in `macos/` backed by Supabase in `supabase/`. The accepted product behavior, business rules, and scope are in [docs/PRD.md](docs/PRD.md); the dated decision record is [docs/DECISIONS.md](docs/DECISIONS.md). Technical design lives in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and its slices in `docs/arch-components/`. The design charter is [docs/DESIGN.md](docs/DESIGN.md).
+Manor is a personal productivity app for macOS, with an iPhone app. The Mac app is a native SwiftUI and AppKit app in `macos/`, the iPhone app is a SwiftUI app in `ios/`, and both are backed by Supabase in `supabase/`. The accepted product behavior, business rules, and scope are in [docs/PRD.md](docs/PRD.md); the dated decision record is [docs/DECISIONS.md](docs/DECISIONS.md). Technical design lives in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and its slices in `docs/arch-components/`. The design charter is [docs/DESIGN.md](docs/DESIGN.md).
 
 Codex operates Manor through remote MCP. Backend jobs own ingestion, embeddings, and maintenance; hosted ChatGPT owns scheduled weekly review generation. Alfred, Manor's personal assistant, runs inside the app as a notch overlay and menu bar item (`macos/Sources/Alfred/`).
 
@@ -27,6 +27,7 @@ manor/
 │   ├── Vendor/SwiftMath/    # Vendored equation renderer
 │   ├── config/              # Per-environment build settings (ignored) and the update public key
 │   └── scripts/             # build-app.sh, release.sh, staging-session.sh, signing helpers
+├── ios/                     # iPhone app (XcodeGen project.yml, Manor/ screens, Resources/, scripts/generate.sh)
 ├── supabase/                # Migrations, Edge Functions, remote MCP, workers, SQL and Deno tests
 ├── site/                    # Static OAuth consent bridge page, deployed to GitHub Pages
 ├── .github/workflows/       # GitHub Pages deployment of site/
@@ -47,7 +48,8 @@ Run from the repository root unless noted:
 - `macos/scripts/build-app.sh [production|staging] [--debug] [--open]`: build, bundle, sign with the Developer ID certificate, and register `Manor.app` or `Manor Staging.app` in `macos/build/`.
 - `macos/scripts/release.sh production <version> [notes.md]` and `macos/scripts/release.sh staging [notes.md]`: build, sign, notarize, and publish an update to GitHub Releases. Requires a clean tree, the Ed25519 key at `~/.config/manor/update_ed25519.key`, and the `manor-notary` notarization profile.
 - `macos/scripts/release-and-install.sh <version> [notes.md]`: check the release prerequisites, publish a production release with `release.sh`, and install it in Applications on this Mac (the previous copy goes to the Trash).
-- `macos/scripts/staging-session.sh [email]`: sign the installed staging app in as a synthetic staging user without Apple's sign-in page (`PRINT_LINK=1` prints the link). Staging only.
+- `macos/scripts/staging-session.sh [email]`: sign the installed staging app in as a synthetic staging user without Apple's sign-in page (`PRINT_LINK=1` prints the link, `SIMULATOR=booted` signs in the iPhone app in the booted simulator). Staging only.
+- `ios/scripts/generate.sh [staging|production]`: write `ios/Config/Environment.xcconfig` from `macos/config/<environment>.env` and regenerate `ios/ManorPhone.xcodeproj` (rerun after adding or removing iOS files). Then, from `ios/`: `xcodebuild -project ManorPhone.xcodeproj -scheme ManorPhone -destination 'platform=iOS Simulator,name=<simulator>' -derivedDataPath build/dd build`.
 - `macos/scripts/apple-sign-in.sh staging|production`: turn on Sign in with Apple for a Supabase project, or renew its 180-day client secret.
 - `macos/scripts/link-apple.sh staging|production <account-id> [--drop-google]`: attach an Apple ID to an existing account, then optionally remove its Google sign-in.
 - `npm --prefix supabase run typecheck` and `npm --prefix supabase test`: backend type checks and Deno tests.
@@ -99,7 +101,7 @@ Read a selected skill's full SKILL.md (plus companion files) before applying it.
 - **No mascots or characters, ever.**
 - **Density must match data volume.** Collections that grow (bookmarks, feeds, logs) are compact lists/tables, never big card grids.
 - **No padded-card page framing.** Content runs edge-to-edge; "page inside a page" layouts are failures.
-- **Object details are centered dialogs.** Never use side peeks, drawers, sheets, right-edge panels, or detail rails. Primary page layouts, the app sidebar, inline popovers, menus, and tooltips are not object details.
+- **Object details are centered dialogs.** Never use side peeks, drawers, sheets, right-edge panels, or detail rails. Primary page layouts, the app sidebar, inline popovers, menus, and tooltips are not object details. The iPhone app is the exception: its object details are native sheets (DESIGN.md "iPhone").
 - **Show states through design, not labels.** Gold/at-risk/status read from color, weight, and emphasis, not from explanatory text chips.
 - **Design the workflows, not just the layouts.** Every surface ships its flows: create/edit paths, property controls, empty states, onboarding.
 - **Honor the system's accessibility settings.** Increase Contrast, Reduce Transparency, and Reduce Motion must keep working through the `Palette`, `glassSurface`, and `Motion` helpers.
@@ -125,4 +127,5 @@ Read a selected skill's full SKILL.md (plus companion files) before applying it.
 - **QA:** before calling UI work done, run the staging build in the remote macOS sandbox and exercise every flow on the changed pages in both themes and window states, as the testing and QA slice describes.
 - **Docs:** one source of truth per fact; abridge and point rather than duplicate across docs. New long-form research goes in `docs/`.
 - **Last-updated stamps:** every doc (this file, `docs/*.md`, and `docs/arch-components/*.md`) carries a `_Last updated: YYYY-MM-DD_` line under its title. Whenever you edit a doc, update its stamp in the same change.
+- **Shared iPhone sources:** `ios/project.yml` compiles some Mac files into the iPhone app (design tokens and module stores, listed in `docs/arch-components/ios-app.md`). Keep them building for both platforms: guard AppKit, Alfred, and other Mac-only code with `#if canImport(AppKit)`, and build the iPhone app after changing them.
 - **Deletions of user work and destructive git operations: ask first.**

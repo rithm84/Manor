@@ -1,6 +1,6 @@
 # Manor PRD
 
-_Last updated: 2026-12-13_
+_Last updated: 2026-12-19_
 
 This page defines what Manor does: its scope, behavior, business rules, and vocabulary. It states the current product only. The dated history of how each rule was decided is in [product decisions](DECISIONS.md), the technical design is in the [architecture](ARCHITECTURE.md), and the visual direction is in the [design charter](DESIGN.md).
 
@@ -56,6 +56,19 @@ Manor is a native macOS app built with SwiftUI and AppKit for macOS 15 and later
 - **Permissions** belong to Manor: it asks for Screen and System Audio Recording and Microphone access only when Alfred first needs them, with no separate onboarding. Manor sends no desktop notifications.
 
 Production and staging are separate apps, `Manor` and `Manor Staging`, that can be installed side by side; a link for one never opens the other.
+
+#### iPhone
+
+Manor for iPhone is a native SwiftUI app for iOS 26.1 and later, on iPhone only. It signs in to the same account and shows the same records, laid out for one column and touch rather than reproducing the Mac's pages:
+
+- **Home** lists today's tasks by status, with the day's schedule one tap away and every task in a searchable list.
+- **Tracking** shows today's check-in and habits; past days are reached from the day picker, with no separate history page.
+- **Focus** runs the Pomodoro timer, which stays reachable from the tab bar while a session runs.
+- **Jobs** shows the pipeline by stage and its flow, with listings one tap away.
+- **Library** holds Notes, which you read and edit as plain text blocks, and Bookmarks.
+- **Settings** covers the account, appearance, and signing out.
+
+Problems, Alfred, agent connections, and integrations stay on the Mac. Production and staging iPhone apps are separate, like the Mac apps.
 
 ### Reliable data and offline work
 
@@ -297,9 +310,9 @@ Fitness ingestion is deferred. The intended pipeline is a short screen recording
 - **Sidebar.** Docked by default with one toggle. Collapsed, it appears as a floating overlay when you point at the left edge and hides when you leave; the choice persists. It holds the modules, an update notice when one is ready, Settings, and the account menu.
 - **Keyboard.** Command-1 through Command-7 switch modules in sidebar order, Command-comma opens Settings, Command-backslash toggles the sidebar, Command-N creates on Home, Tracking, Jobs, and Notes, Escape clears a search field before closing anything, and Space drives the Pomodoro timer. Settings lists every shortcut, including Alfred's.
 - **Navigation state.** Switching modules and returning keeps the open item, filters, scroll position, and unfinished controls for the signed-in session. Problems also keeps open workspaces with their language, editor state, custom cases, and results. Relaunching, signing out, or switching accounts clears this temporary state; saved preferences and protected drafts follow their own rules.
-- **Object details** are centered dialogs. Side peeks, drawers, sheets, right-edge detail panels, and detail rails are prohibited; page layouts, the sidebar, inline popovers, menus, and tooltips are unaffected.
+- **Object details** are centered dialogs. Side peeks, drawers, sheets, right-edge detail panels, and detail rails are prohibited; page layouts, the sidebar, inline popovers, menus, and tooltips are unaffected. On iPhone, object details open as native sheets, the platform's own detail surface.
 - **Product surfaces.** Gated signup and sign-in, Settings (account, appearance, connections, Alfred, shortcuts, and about), agent connection approval, recovery and Trash, and designed empty states. There is no activity page.
-- **iOS, later.** A native companion, primarily for notifications, with capture, widgets, and HealthKit relay scoped later.
+- **iPhone.** The iPhone app described in [Platform](#platform). Notifications, widgets, Live Activities, capture, and HealthKit relay are scoped later.
 
 ## Design
 

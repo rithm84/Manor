@@ -1,4 +1,8 @@
+#if canImport(AppKit)
 import AppKit
+#else
+import UIKit
+#endif
 import Foundation
 import Network
 import Supabase
@@ -111,7 +115,12 @@ public final class MirrorSync: LocalMirror, @unchecked Sendable {
       }
     })
     track(Task { [weak self] in
-      let activations = NotificationCenter.default.notifications(named: NSApplication.didBecomeActiveNotification).map { _ in () }
+      #if canImport(AppKit)
+      let activation = NSApplication.didBecomeActiveNotification
+      #else
+      let activation = UIApplication.didBecomeActiveNotification
+      #endif
+      let activations = NotificationCenter.default.notifications(named: activation).map { _ in () }
       for await _ in activations {
         guard !Task.isCancelled, let self else { return }
         self.poke()
