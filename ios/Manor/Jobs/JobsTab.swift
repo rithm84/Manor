@@ -68,47 +68,80 @@ private struct JobsScreen: View {
     .sheet(item: $sheet) { RoleEditorSheet(store: store, mode: $0) }
   }
 
+  /// Stages stack down the page, and a stage with more roles than fit scrolls inside its own card, like the Mac's
+  /// columns, so a long stage doesn't push the rest of the board off the screen.
   private var board: some View {
-    List {
-      if let error = store.loadError ?? store.persistError {
-        Section { Text(error).foregroundStyle(Palette.error) }
-      }
-      ForEach(JobColumn.allCases) { column in
-        let cards = store.columns[column] ?? []
-        Section {
-          if !collapsed.contains(column) {
-            if cards.isEmpty { Text(column.emptyLine).font(.subheadline).foregroundStyle(Palette.inkMuted) }
-            ForEach(cards) { card in
-              JobRow(card: card)
-                .contentShape(Rectangle())
-                .onTapGesture { sheet = .edit(card.role) }
-                .contextMenu { menu(card.role) }
-                .swipeActions(edge: .trailing) {
-                  Button(role: .destructive) { Task { await store.trash(card.role.id, toasts: context.toasts) } } label: {
-                    Label("Delete", systemImage: "trash")
-                  }
-                }
+    ScrollView {
+      LazyVStack(alignment: .leading, spacing: Space.s4) {
+        if let error = store.loadError ?? store.persistError {
+          Text(error).font(.subheadline).foregroundStyle(Palette.error).padding(.horizontal, Space.s4)
+        }
+        ForEach(JobColumn.allCases) { column in
+          let cards = store.columns[column] ?? []
+          VStack(alignment: .leading, spacing: Space.s2) {
+            stageHeader(column, count: cards.count)
+            if !collapsed.contains(column) {
+              stageCard(column, cards: cards)
+                .transition(.opacity)
             }
           }
-        } header: {
-          Button {
-            withAnimation(Motion.base) {
-              if collapsed.contains(column) { collapsed.remove(column) } else { collapsed.insert(column) }
-            }
-          } label: {
-            HStack(spacing: Space.s2) {
-              JobGroupLabel(text: column.label, tone: column.tone, count: cards.count)
-              Image(systemName: "chevron.down").font(.caption.weight(.semibold)).foregroundStyle(Palette.inkMuted)
-                .rotationEffect(.degrees(collapsed.contains(column) ? -90 : 0))
-              Spacer()
-            }
-          }
-          .buttonStyle(.plain)
         }
       }
+      .padding(.horizontal, Space.s4)
+      .padding(.vertical, Space.s3)
     }
-    .listStyle(.insetGrouped)
+    .background(Color(.systemGroupedBackground))
     .refreshable { await store.reload() }
+  }
+
+  /// About three and a half rows: the cut-off row shows the stage scrolls.
+  private static let stageHeight: CGFloat = 340
+
+  private func stageHeader(_ column: JobColumn, count: Int) -> some View {
+    Button {
+      withAnimation(Motion.base) {
+        if collapsed.contains(column) { collapsed.remove(column) } else { collapsed.insert(column) }
+      }
+    } label: {
+      HStack(spacing: Space.s2) {
+        JobGroupLabel(text: column.label, tone: column.tone, count: count)
+        Image(systemName: "chevron.down").font(.caption.weight(.semibold)).foregroundStyle(Palette.inkMuted)
+          .rotationEffect(.degrees(collapsed.contains(column) ? -90 : 0))
+        Spacer()
+      }
+      .padding(.horizontal, Space.s4)
+      .contentShape(Rectangle())
+    }
+    .buttonStyle(.plain)
+    .accessibilityHint(collapsed.contains(column) ? "Shows this stage" : "Hides this stage")
+  }
+
+  private func stageCard(_ column: JobColumn, cards: [JobBoardCard]) -> some View {
+    let rows = VStack(alignment: .leading, spacing: 0) {
+      if cards.isEmpty {
+        Text(column.emptyLine).font(.subheadline).foregroundStyle(Palette.inkMuted)
+          .padding(.horizontal, Space.s4).padding(.vertical, Space.s3)
+      }
+      ForEach(Array(cards.enumerated()), id: \.element.id) { index, card in
+        Button { sheet = .edit(card.role) } label: {
+          JobRow(card: card)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, Space.s4).padding(.vertical, Space.s3)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .contextMenu { menu(card.role) }
+        if index < cards.count - 1 { Divider().padding(.leading, Space.s4) }
+      }
+    }
+    // Short stages take their natural height; longer ones scroll inside the capped card.
+    return ViewThatFits(in: .vertical) {
+      rows
+      ScrollView { rows }.scrollBounceBehavior(.basedOnSize)
+    }
+    .frame(maxHeight: Self.stageHeight)
+    .background(RoundedRectangle(cornerRadius: Radius.cardLarge, style: .continuous).fill(Color(.secondarySystemGroupedBackground)))
+    .clipShape(RoundedRectangle(cornerRadius: Radius.cardLarge, style: .continuous))
   }
 
   @ViewBuilder private func menu(_ role: JobRole) -> some View {

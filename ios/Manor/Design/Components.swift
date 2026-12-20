@@ -113,3 +113,13 @@ extension View {
     toolbar { ToolbarItem(placement: .topBarLeading) { AccountButton() } }
   }
 }
+
+extension View {
+  /// Keeps a view alive but out of sight, touch, and VoiceOver when it isn't the one shown, so switching back to it
+  /// doesn't rebuild it.
+  func shown(_ visible: Bool) -> some View {
+    opacity(visible ? 1 : 0)
+      .allowsHitTesting(visible)
+      .accessibilityHidden(!visible)
+  }
+}

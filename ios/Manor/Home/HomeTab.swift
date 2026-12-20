@@ -41,12 +41,19 @@ private struct HomeScreen: View {
   let model: HomePhoneModel
   @AppStorage("phone.home.mode") private var mode = HomeMode.tasks
   @State private var sheet: TaskSheet?
+  /// The schedule is built the first time it's shown, then kept.
+  @State private var scheduleBuilt = false
 
   var body: some View {
-    Group {
-      switch mode {
-      case .tasks: TaskBoardList(model: model, sheet: $sheet)
-      case .schedule: ScheduleView(model: model, sheet: $sheet)
+    // Both views stay alive and only the shown one is visible: rebuilding the task list on every switch stalled the
+    // main thread long enough to freeze the switch's glass mid-animation.
+    ZStack {
+      TaskBoardList(model: model, sheet: $sheet)
+        .shown(mode == .tasks)
+      if scheduleBuilt || mode == .schedule {
+        ScheduleView(model: model, sheet: $sheet)
+          .shown(mode == .schedule)
+          .onAppear { scheduleBuilt = true }
       }
     }
     .navigationTitle(mode == .tasks ? "Tasks" : "Schedule")

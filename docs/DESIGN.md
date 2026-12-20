@@ -1,6 +1,6 @@
 # Manor design charter
 
-_Last updated: 2026-12-19_
+_Last updated: 2026-12-20_
 
 This page defines Manor's visual and interaction direction for the native Mac app. Product behavior is in the [PRD](PRD.md); the tokens and components that implement this charter are in the [design system](arch-components/design-system.md) slice.
 
@@ -78,7 +78,7 @@ Alfred's notch card is the one deliberately dark surface in Manor: a black, hard
 
 The iPhone app shares the palette, the Outfit and SF Pro pairing, spacing, and motion with the Mac, and follows iOS rather than imitating the Mac's layout.
 
-- **One column.** Boards become sectioned lists, one section per status or stage, and the Jobs flow runs top to bottom. Secondary views, such as the schedule, every task, and listings, sit one tap away instead of on screen by default.
+- **One column.** Boards become sectioned lists, one section per status or stage, and the Jobs flow runs top to bottom. A Jobs stage with many roles scrolls inside its own card, as the Mac's columns do, so one long stage doesn't push the rest off the screen. Secondary views, such as the schedule, every task, and listings, sit one tap away instead of on screen by default.
 - **Tab bar and navigation.** Five tabs hold the modules, and the tab bar stays full size so any module is one tap away. Page titles are Outfit. The account button in each page's navigation bar opens Settings.
 - **Sheets for details.** Creating or editing a task, habit, role, block, or bookmark opens a native sheet with a form. Dismissing a sheet with unsaved changes asks first.
 - **Touch in place of pointer.** Swipe actions and context menus replace drag and hover. Swipes offer the common action, such as completing or moving a task, and the menu holds the rest.
