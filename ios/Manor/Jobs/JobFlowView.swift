@@ -19,6 +19,7 @@ struct JobFlowView: View {
             diagram(size: proxy.size)
           }
           .frame(height: CGFloat(max(4, depth)) * 120)
+          .padding(.bottom, Self.labelLine)
           legend
         }
       }
@@ -39,6 +40,7 @@ struct JobFlowView: View {
     let layout = JobFlowLayout(data: data, size: CGSize(width: size.height, height: size.width),
                                nodeWidth: 10, nodePadding: 18, horizontalInset: 28, verticalInset: 8)
     let swap = CGAffineTransform(a: 0, b: 1, c: 1, d: 0, tx: 0, ty: 0)
+    let lowered = Self.loweredLabels(layout.nodes.map { ($0.stage, $0.rect.applying(swap)) })
     return ZStack(alignment: .topLeading) {
       Canvas { context, _ in
         for ribbon in layout.ribbons {
@@ -60,7 +62,7 @@ struct JobFlowView: View {
         .padding(.horizontal, 6).padding(.vertical, 2)
         .background(RoundedRectangle(cornerRadius: Radius.chip, style: .continuous).fill(Palette.surfaceCanvas.opacity(0.9)))
         .fixedSize()
-        .position(x: rect.midX, y: rect.maxY + 18)
+        .position(x: rect.midX, y: rect.maxY + 18 + (lowered.contains(node.stage) ? Self.labelLine : 0))
         .onTapGesture { withAnimation(Motion.base) { selected = selected == node.stage ? nil : node.stage } }
         .accessibilityElement(children: .combine)
         .accessibilityLabel("\(node.stage.label): \(node.value) \(node.stage.unit(node.value))")
@@ -68,6 +70,31 @@ struct JobFlowView: View {
     }
     .accessibilityElement(children: .contain)
     .accessibilityLabel("Application flow")
+  }
+
+  /// The height of one label line: a lowered label sits this far below the usual spot.
+  static let labelLine: CGFloat = 40
+  /// The narrowest center-to-center spacing that keeps two labels from touching.
+  private static let labelSpacing: CGFloat = 92
+
+  /// Stages whose label drops a line, so labels under close nodes on one level don't overlap. Each label takes
+  /// whichever line has more room since the last label on it.
+  static func loweredLabels(_ nodes: [(JobFlowStage, CGRect)]) -> Set<JobFlowStage> {
+    var lowered: Set<JobFlowStage> = []
+    let levels = Dictionary(grouping: nodes) { Int($0.1.minY.rounded()) }
+    for level in levels.values {
+      var lastTop = -CGFloat.infinity, lastLow = -CGFloat.infinity
+      for (stage, rect) in level.sorted(by: { $0.1.midX < $1.1.midX }) {
+        let x = rect.midX
+        if x - lastTop >= labelSpacing || x - lastTop >= x - lastLow {
+          lastTop = x
+        } else {
+          lowered.insert(stage)
+          lastLow = x
+        }
+      }
+    }
+    return lowered
   }
 
   private var legend: some View {
