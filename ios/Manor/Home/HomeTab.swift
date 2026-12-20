@@ -57,7 +57,8 @@ private struct HomeScreen: View {
           ForEach(HomeMode.allCases) { Text($0.rawValue).tag($0) }
         }
         .pickerStyle(.segmented)
-        .frame(width: 220)
+        // Sized to its labels, so the glass groups beside it keep their gap on every iPhone width.
+        .fixedSize()
       }
       ToolbarItemGroup(placement: .topBarTrailing) {
         NavigationLink { AllTasksView(model: model, sheet: $sheet) } label: { Image(systemName: "list.bullet") }

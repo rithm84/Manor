@@ -56,7 +56,8 @@ private struct JobsScreen: View {
       ToolbarItem(placement: .principal) {
         Picker("View", selection: $mode) { ForEach(JobsMode.allCases) { Text($0.rawValue).tag($0) } }
           .pickerStyle(.segmented)
-          .frame(width: 200)
+          // Sized to its labels, so the glass groups beside it keep their gap on every iPhone width.
+          .fixedSize()
       }
       ToolbarItemGroup(placement: .topBarTrailing) {
         NavigationLink { ListingsView(store: store) } label: { Image(systemName: "list.bullet.rectangle") }
