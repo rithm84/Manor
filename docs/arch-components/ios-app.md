@@ -1,6 +1,6 @@
 # iPhone app
 
-_Last updated: 2026-12-19_
+_Last updated: 2026-12-20_
 
 [Back to Manor architecture](../ARCHITECTURE.md)
 
@@ -31,7 +31,9 @@ The Xcode target is named `ManorPhone` because the package in `macos/` already h
 
 ## Sign-in
 
-Sign-in is Sign in with Apple through the same web flow as the Mac (`ManorSession.signInWithApple`), returning on the build's URL scheme, with the invitation-password step for a new Apple ID. `OAuthWebSession` anchors the sign-in sheet on the key `UIWindow`. During development, `macos/scripts/staging-session.sh [email]` with `SIMULATOR=booted` signs the staging app in a simulator in as a staging account, without Apple's page. Distribution, the native Sign in with Apple sheet (available to App Store apps), and TestFlight are not set up yet.
+Sign-in uses the native Sign in with Apple sheet (`SignInWithAppleButton`). The request carries the SHA-256 of a random nonce, and `ManorSession.signInWithApple(idToken:nonce:)` exchanges Apple's identity token for a session with `signInWithIdToken`. Supabase accepts the token because each project's Apple provider lists the app's bundle ID (`app.manor.ios`, or `app.manor.ios.staging` on staging) beside the web Services ID `app.manor.signin` that the Mac uses; the app carries the `com.apple.developer.applesignin` entitlement. A new Apple ID gets the invitation-password step, and redeeming it signs in again with the same token. The Mac keeps the web flow, since a Developer ID app can't show the native sheet. During development, `macos/scripts/staging-session.sh [email]` with `SIMULATOR=booted` signs the staging app in a simulator in as a staging account, without Apple's sheet.
+
+To install on an iPhone, `ios/scripts/generate.sh` writes the signing team into the configuration (from `MANOR_TEAM_ID`, or the team of the Mac's Apple signing certificate), and an `xcodebuild` build with `-allowProvisioningUpdates` for the phone lets Xcode register the device and create the development profile. The phone needs Developer Mode on. TestFlight and App Store distribution are not set up yet.
 
 The session, the local mirror, and Notes drafts live in the app's sandbox, as on the Mac. Signing out ends only this iPhone's session and waits for unsynced Notes drafts.
 

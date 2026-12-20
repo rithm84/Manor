@@ -159,12 +159,39 @@ public final class ManorSession {
     }
   }
 
+  /// Signs in with the identity token from Apple's native sheet (iPhone; the Mac app can't show the sheet). `nonce` is
+  /// the raw value whose SHA-256 the request carried. An Apple ID with no Manor account yet sets `pendingInvitation`,
+  /// and the token is kept so redeeming the invitation signs in with it again instead of asking Apple twice.
+  public func signInWithApple(idToken: String, nonce: String) async throws {
+    isAuthenticating = true
+    defer { isAuthenticating = false }
+    do {
+      _ = try await client.auth.signInWithIdToken(credentials: OpenIDConnectCredentials(provider: .apple, idToken: idToken, nonce: nonce))
+      pendingInvitation = nil
+      nativeAppleCredential = nil
+    } catch {
+      let message = (error as? AuthError)?.message ?? error.localizedDescription
+      if let ticket = Self.invitationTicket(in: message) {
+        pendingInvitation = ticket
+        nativeAppleCredential = (idToken, nonce)
+        return
+      }
+      throw error
+    }
+  }
+
+  /// The native sheet's token behind a pending invitation, reused once the invitation is redeemed.
+  private var nativeAppleCredential: (idToken: String, nonce: String)?
+
   /// Set when an Apple ID has no Manor account yet: the signed ticket Manor's backend returned, naming the email Apple
   /// shared (a Hide My Email address works too). `redeemInvitation(password:)` turns it into an account.
   public private(set) var pendingInvitation: String?
 
   /// Forgets a pending invitation, to start over with another Apple ID.
-  public func cancelInvitation() { pendingInvitation = nil }
+  public func cancelInvitation() {
+    pendingInvitation = nil
+    nativeAppleCredential = nil
+  }
 
   /// Reads the ticket from the signup hook's refusal, `invitation_required <ticket>`.
   nonisolated static func invitationTicket(in message: String) -> String? {
@@ -189,7 +216,11 @@ public final class ManorSession {
       if status == 400 { pendingInvitation = nil }
       throw SignupError(body?["error"]?.string ?? "That invitation could not be verified.")
     }
-    try await signInWithApple()
+    if let credential = nativeAppleCredential {
+      try await signInWithApple(idToken: credential.idToken, nonce: credential.nonce)
+    } else {
+      try await signInWithApple()
+    }
   }
 
   public struct SignupError: LocalizedError {
