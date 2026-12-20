@@ -60,11 +60,20 @@ private struct BookmarkReader: View {
   let entry: KnowledgeBase.Entry
   @Environment(AppContext.self) private var context
 
+  /// A post's title is often just its opening words cut short; showing both would say the same thing twice.
+  static func titleRepeatsBody(_ title: String, _ body: String?) -> Bool {
+    guard let body else { return false }
+    let stem = title.trimmingCharacters(in: CharacterSet(charactersIn: "…. ").union(.whitespacesAndNewlines))
+    return !stem.isEmpty && body.trimmingCharacters(in: .whitespacesAndNewlines).hasPrefix(stem)
+  }
+
   var body: some View {
     ScrollView {
       VStack(alignment: .leading, spacing: Space.s3) {
         if let author = entry.author { Text(author).font(.headline).foregroundStyle(Palette.ink) }
-        if let title = entry.title { Text(title).font(.display(.title3)).foregroundStyle(Palette.ink) }
+        if let title = entry.title, !Self.titleRepeatsBody(title, entry.contentMd ?? entry.summary) {
+          Text(title).font(.display(.title3)).foregroundStyle(Palette.ink)
+        }
         if let content = entry.contentMd ?? entry.summary {
           Text(LocalizedStringKey(content)).font(.body).foregroundStyle(Palette.inkBody).textSelection(.enabled)
         }

@@ -56,7 +56,7 @@ fi
 if [[ -n "${SIMULATOR:-}" ]]; then
   # The iPhone app in an iOS Simulator (SIMULATOR=booted, or a simulator's name or UDID).
   xcrun simctl openurl "$SIMULATOR" "manor-staging://auth/callback#$FRAGMENT"
-  echo "Signed the staging iPhone app in as $EMAIL"
+  echo "Sent the sign-in link for $EMAIL to the simulator; tap Open if it asks to open Manor Staging."
   exit 0
 fi
 open -a "${MANOR_APP:-$(cd "$(dirname "$0")/.." && pwd)/build/Manor Staging.app}" "manor-staging://auth/callback#$FRAGMENT"

@@ -48,7 +48,6 @@ struct MainTabs: View {
       Tab("Jobs", systemImage: "briefcase", value: PhoneTab.jobs) { JobsTab() }
       Tab("Library", systemImage: "books.vertical", value: PhoneTab.library) { LibraryTab() }
     }
-    .tabBarMinimizeBehavior(.onScrollDown)
     // A running or paused timer stays one tap away on every tab.
     .tabViewBottomAccessory(isEnabled: context.pomodoro.active != nil) {
       FocusAccessory { tab = .focus }

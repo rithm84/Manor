@@ -53,7 +53,7 @@ private struct TrackingScreen: View {
       if let daily {
         Section {
           if daily.active.isEmpty {
-            Text("No habits yet. Add one to start a streak.").foregroundStyle(Palette.inkMuted)
+            Text(daily.isToday ? "No habits yet. Add one to start a streak." : "No habits on this day.").foregroundStyle(Palette.inkMuted)
           }
           ForEach(daily.active) { habit in
             HabitRow(habit: habit, habits: habits)
@@ -115,9 +115,26 @@ private struct TrackingScreen: View {
   }
 
   @ViewBuilder private func habitMenu(_ habit: HabitViewModel) -> some View {
+    // Tapping the ring steps forward; this sets any amount directly, including back down.
+    if habit.definition.kind == .quantized, !habit.frozen, let target = habit.definition.targetLabel {
+      let current = HabitRules.nearestStep(HabitRules.ladder(target), habit.value)
+      Menu {
+        ForEach(HabitRules.ladder(target), id: \.self) { step in
+          Button {
+            Task { await habits.log(habitId: habit.id, value: step) }
+          } label: {
+            if step == current { Label(amountLabel(target, step), systemImage: "checkmark") } else { Text(amountLabel(target, step)) }
+          }
+        }
+      } label: { Label("Log amount", systemImage: "chart.bar.fill") }
+    }
     Button { editing = .edit(habit.definition) } label: { Label("Edit", systemImage: "pencil") }
     Button { Task { _ = await habits.setStatus(habitId: habit.id, .paused) } } label: { Label("Pause", systemImage: "pause") }
     Button(role: .destructive) { Task { _ = await habits.setStatus(habitId: habit.id, .retired) } } label: { Label("Archive", systemImage: "archivebox") }
+  }
+
+  private func amountLabel(_ target: String, _ step: Int) -> String {
+    step == 0 ? "None" : HabitRules.stepAmountLabel(target, step)
   }
 }
 
@@ -131,8 +148,8 @@ private struct CheckInRow<Level: CheckInLevel>: View {
   var body: some View {
     VStack(alignment: .leading, spacing: Space.s2) {
       Text(title).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.inkMuted)
-      ScrollView(.horizontal, showsIndicators: false) {
-        HStack(spacing: Space.s2) {
+      // Wrapped rather than scrolled sideways, so every level is visible at once.
+      FlowLayout(spacing: Space.s2) {
           ForEach(levels) { level in
             let on = level == selected
             Button { onSelect(level) } label: {
@@ -147,7 +164,6 @@ private struct CheckInRow<Level: CheckInLevel>: View {
             .buttonStyle(.plain)
             .accessibilityAddTraits(on ? .isSelected : [])
           }
-        }
       }
       .sensoryFeedback(.selection, trigger: selected)
     }
@@ -217,7 +233,12 @@ private struct HabitRow: View {
       }
       .buttonStyle(.plain)
       .sensoryFeedback(.success, trigger: shown == 100) { _, now in now }
-      .accessibilityLabel("\(habit.definition.name), \(shown) percent")
+      .accessibilityLabel(habit.definition.name)
+      .accessibilityValue("\(shown) percent")
+      .accessibilityAdjustableAction { direction in
+        let offset = direction == .increment ? 1 : -1
+        Task { await habits.log(habitId: habit.id, value: HabitRules.shifted(ladder, from: shown, by: offset)) }
+      }
     } else {
       Button {
         Task { await habits.log(habitId: habit.id, value: habit.isComplete ? 0 : 100) }

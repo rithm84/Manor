@@ -22,12 +22,6 @@ struct ScheduleView: View {
     ScrollViewReader { proxy in
       ScrollView {
         VStack(alignment: .leading, spacing: Space.s3) {
-          Picker("Day", selection: $showTomorrow) {
-            Text("Today").tag(false)
-            Text("Tomorrow").tag(true)
-          }
-          .pickerStyle(.segmented)
-          .padding(.horizontal, Space.s4)
           if !allDay.isEmpty {
             VStack(alignment: .leading, spacing: Space.s1) {
               ForEach(allDay) { event in
@@ -44,9 +38,22 @@ struct ScheduleView: View {
           }
           timeline(timed: timed, blocks: blocks)
             .padding(.horizontal, Space.s4)
+            .padding(.top, Space.s3)
+        }
+        .padding(.bottom, Space.s3)
+      }
+      // The day switch and the tasks still to place stay in reach however far the timeline scrolls.
+      .safeAreaBar(edge: .top) {
+        VStack(alignment: .leading, spacing: Space.s2) {
+          Picker("Day", selection: $showTomorrow) {
+            Text("Today").tag(false)
+            Text("Tomorrow").tag(true)
+          }
+          .pickerStyle(.segmented)
+          .padding(.horizontal, Space.s4)
           unscheduled
         }
-        .padding(.vertical, Space.s3)
+        .padding(.vertical, Space.s2)
       }
       .onAppear { proxy.scrollTo(currentHour, anchor: .top) }
       .onChange(of: showTomorrow) { _, _ in withAnimation { proxy.scrollTo(showTomorrow ? 9 : currentHour, anchor: .top) } }
@@ -85,15 +92,22 @@ struct ScheduleView: View {
       ForEach(timed) { event in
         item(title: event.title, subtitle: "\(TaskDates.clock(event.start)) to \(TaskDates.clock(event.end))",
              start: event.start, end: event.end, color: eventColor(event), fill: eventColor(event).opacity(0.16))
+          .offset(y: itemTop(event.start))
       }
       ForEach(blocks) { block in
         let task = block.taskId.flatMap(model.store.task)
         item(title: task?.title ?? "Time block", subtitle: "\(TaskDates.clock(block.start)) to \(TaskDates.clock(block.end))",
              start: block.start, end: block.end, color: Palette.scratch, fill: Palette.scratchTint)
+          .contentShape(Rectangle())
+          .onTapGesture { if let task { sheet = .edit(task) } }
           .contextMenu {
             if let task { Button { sheet = .edit(task) } label: { Label("Open task", systemImage: "checklist") } }
             Button(role: .destructive) { model.deleteBlock(block) } label: { Label("Remove block", systemImage: "trash") }
           }
+          .accessibilityAddTraits(task == nil ? [] : .isButton)
+          .accessibilityAction(named: "Remove block") { model.deleteBlock(block) }
+          // Last, so the tap target and menu move with the block instead of staying at the timeline's top.
+          .offset(y: itemTop(block.start))
       }
       if !showTomorrow, let now = TaskDates.minutes(model.nowTime), now >= Self.startHour * 60 {
         HStack(spacing: 0) {
@@ -124,32 +138,33 @@ struct ScheduleView: View {
     .background(RoundedRectangle(cornerRadius: 6, style: .continuous).fill(fill))
     .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
     .padding(.leading, 56)
-    .offset(y: top + 1)
     .accessibilityElement(children: .combine)
   }
 
-  /// Tasks due this day with no block yet: tap one to give it a time.
+  private func itemTop(_ start: String) -> CGFloat { y(TaskDates.minutes(start) ?? 0) + 1 }
+
+  /// Tasks due this day with no block yet, as a row of chips: tap one to give it a time.
   @ViewBuilder private var unscheduled: some View {
     let scheduledIds = Set(model.store.blocks.compactMap(\.taskId))
     let tasks = model.store.tasks.filter { $0.due == date && $0.status != .done && !scheduledIds.contains($0.id) }
     if !tasks.isEmpty {
-      VStack(alignment: .leading, spacing: Space.s2) {
-        Text("Not on the schedule").font(.display(.headline)).foregroundStyle(Palette.ink)
-        ForEach(tasks) { task in
-          Button { scheduling = task } label: {
-            HStack {
-              Text(task.title).foregroundStyle(Palette.ink).lineLimit(1)
-              Spacer()
-              Image(systemName: "calendar.badge.plus").foregroundStyle(Palette.primary)
+      ScrollView(.horizontal, showsIndicators: false) {
+        HStack(spacing: Space.s2) {
+          ForEach(tasks) { task in
+            Button { scheduling = task } label: {
+              Label(task.title, systemImage: "calendar.badge.plus")
+                .font(.subheadline)
+                .lineLimit(1)
+                .foregroundStyle(Palette.ink)
+                .padding(.horizontal, Space.s3).padding(.vertical, 8)
+                .background(Capsule().fill(Palette.surfaceSoft))
             }
-            .padding(Space.s3)
-            .background(RoundedRectangle(cornerRadius: Radius.control, style: .continuous).fill(Palette.surfaceSoft))
+            .buttonStyle(.plain)
+            .accessibilityHint("Adds it to the schedule")
           }
-          .buttonStyle(.plain)
         }
+        .padding(.horizontal, Space.s4)
       }
-      .padding(.horizontal, Space.s4)
-      .padding(.top, Space.s4)
     }
   }
 

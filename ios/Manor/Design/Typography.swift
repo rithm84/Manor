@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 /// iPhone type follows Dynamic Type: SF Pro text styles for interface and body text, Outfit for page and section
 /// titles (scaled with the style it stands in for), SF Mono for code. Nothing goes below the footnote style (13 pt
@@ -27,4 +28,19 @@ extension Font {
 extension View {
   /// Tabular numerals for comparable statistics, times, and counts.
   func tabular() -> some View { monospacedDigit() }
+}
+
+/// Navigation bar titles in Outfit, like the Mac's page titles. Set once at launch through the bar's appearance, since
+/// SwiftUI has no modifier for the title's font.
+enum NavigationTitleStyle {
+  static func apply() {
+    let bar = UINavigationBar.appearance()
+    bar.largeTitleTextAttributes = [.font: outfit(34, weight: .bold, style: .largeTitle)]
+    bar.titleTextAttributes = [.font: outfit(17, weight: .semibold, style: .headline)]
+  }
+
+  private static func outfit(_ size: CGFloat, weight: UIFont.Weight, style: UIFont.TextStyle) -> UIFont {
+    let descriptor = UIFontDescriptor(fontAttributes: [.family: "Outfit", .traits: [UIFontDescriptor.TraitKey.weight: weight]])
+    return UIFontMetrics(forTextStyle: style).scaledFont(for: UIFont(descriptor: descriptor, size: size))
+  }
 }

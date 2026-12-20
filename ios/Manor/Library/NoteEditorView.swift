@@ -177,6 +177,8 @@ private struct BlockView: View {
 
   var body: some View {
     switch block.kind {
+    case .paragraph:
+      textBlock(font: .body, prompt: "Write something")
     case .divider:
       Divider().padding(.vertical, Space.s2)
     case .heading:
@@ -237,9 +239,9 @@ private struct BlockView: View {
     }
   }
 
-  @ViewBuilder private func textBlock(font: Font) -> some View {
+  @ViewBuilder private func textBlock(font: Font, prompt: String = "") -> some View {
     if Self.isEditable(block) {
-      TextField("", text: plainText, axis: .vertical)
+      TextField(prompt, text: plainText, axis: .vertical)
         .font(font)
         .foregroundStyle(Palette.ink)
         .focused(focused, equals: block.id)
@@ -263,7 +265,8 @@ private struct BlockView: View {
     TextField("", text: Binding(
       get: { block.content.plainText },
       set: { text in
-        block.content = .inline(text.isEmpty ? [] : [.text(NoteTextRun(text))])
+        // Code keeps unstyled text, as the Mac editor stores it.
+        block.content = .plain(text)
         onChange()
       }), axis: .vertical)
       .font(.code(.callout))

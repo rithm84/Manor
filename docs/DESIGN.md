@@ -79,7 +79,7 @@ Alfred's notch card is the one deliberately dark surface in Manor: a black, hard
 The iPhone app shares the palette, the Outfit and SF Pro pairing, spacing, and motion with the Mac, and follows iOS rather than imitating the Mac's layout.
 
 - **One column.** Boards become sectioned lists, one section per status or stage, and the Jobs flow runs top to bottom. Secondary views, such as the schedule, every task, and listings, sit one tap away instead of on screen by default.
-- **Tab bar and navigation.** Five tabs hold the modules; the tab bar shrinks while you scroll. The account button in each page's navigation bar opens Settings.
+- **Tab bar and navigation.** Five tabs hold the modules, and the tab bar stays full size so any module is one tap away. Page titles are Outfit. The account button in each page's navigation bar opens Settings.
 - **Sheets for details.** Creating or editing a task, habit, role, block, or bookmark opens a native sheet with a form. Dismissing a sheet with unsaved changes asks first.
 - **Touch in place of pointer.** Swipe actions and context menus replace drag and hover. Swipes offer the common action, such as completing or moving a task, and the menu holds the rest.
 - **Glass only on chrome.** Liquid Glass is for the tab bar, navigation bar, the running timer above the tab bar, and toasts; content stays on solid surfaces.

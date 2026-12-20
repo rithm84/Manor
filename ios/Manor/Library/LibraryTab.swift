@@ -112,10 +112,8 @@ struct NotesListView: View {
         } label: { Image(systemName: "line.3.horizontal.decrease.circle") }
           .accessibilityLabel("Show")
       }
-      ToolbarItem(placement: .bottomBar) {
-        Spacer()
-      }
-      ToolbarItem(placement: .bottomBar) {
+      // In the top bar: a bottom toolbar would sit under the tab bar and never show.
+      ToolbarItem(placement: .topBarTrailing) {
         Button {
           Task { if let id = await store.create(in: scope.folderId) { path.append(id) } }
         } label: { Image(systemName: "square.and.pencil") }

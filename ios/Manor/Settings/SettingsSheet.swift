@@ -25,7 +25,8 @@ struct SettingsSheet: View {
               Text(context.account.email).font(.subheadline).foregroundStyle(Palette.inkMuted)
             }
           }
-          LabeledContent("Time zone", value: context.account.timezone)
+          LabeledContent("Time zone", value: TimeZone(identifier: context.account.timezone)?
+            .localizedName(for: .generic, locale: .current) ?? context.account.timezone)
         }
         Section("Appearance") {
           Picker("Theme", selection: $appearance) {

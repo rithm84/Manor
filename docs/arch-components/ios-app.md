@@ -37,7 +37,7 @@ The session, the local mirror, and Notes drafts live in the app's sandbox, as on
 
 ## Navigation and layout
 
-Five tabs: Home, Tracking, Focus, Jobs, and Library (Notes and Bookmarks). The tab bar shrinks while you scroll. Settings opens from the account button at the top-leading corner of every tab. A running or paused Pomodoro session sits above the tab bar on every tab (`tabViewBottomAccessory`), with pause or resume in place.
+Five tabs: Home, Tracking, Focus, Jobs, and Library (Notes and Bookmarks). The tab bar stays full size. Settings opens from the account button at the top-leading corner of every tab. A running or paused Pomodoro session sits above the tab bar on every tab (`tabViewBottomAccessory`), with pause or resume in place.
 
 Object details open as native sheets with Cancel and Save, the iPhone's equivalent of the Mac's centered dialogs; a sheet with unsaved changes asks before it's swiped away. Reading and browsing surfaces (a note, All tasks, Listings, a bookmark) push onto the tab's navigation stack. Long-press context menus and swipe actions replace drag, hover, and right-click. Liquid Glass is only on chrome: the tab bar, toolbars, the timer's buttons, and toasts.
 

@@ -17,10 +17,11 @@ struct RoleEditorSheet: View {
     NavigationStack {
       Form {
         Section {
-          TextField("Company", text: $fields.company)
-          TextField("Role", text: $fields.role)
-          TextField("Location", text: $fields.location)
-          TextField("Posting link", text: $fields.postingLink).keyboardType(.URL).textInputAutocapitalization(.never)
+          labeled("Company", $fields.company, prompt: "Required")
+          labeled("Role", $fields.role, prompt: "Required")
+          labeled("Location", $fields.location, prompt: "Optional")
+          labeled("Link", $fields.postingLink, prompt: "Posting URL")
+            .keyboardType(.URL).textInputAutocapitalization(.never).autocorrectionDisabled()
         }
         Section {
           Picker("Stage", selection: $fields.stage) {
@@ -60,6 +61,13 @@ struct RoleEditorSheet: View {
   }
 
   /// A date the stage tracks: off until set, then a date picker.
+  /// A text field with its name beside it, so filled-in fields still say what they hold.
+  private func labeled(_ title: String, _ text: Binding<String>, prompt: String) -> some View {
+    LabeledContent(title) {
+      TextField(title, text: text, prompt: Text(prompt)).multilineTextAlignment(.trailing)
+    }
+  }
+
   private func dateRow(_ title: String, _ key: WritableKeyPath<JobRoleFields, String?>) -> some View {
     let isSet = Binding(get: { fields[keyPath: key] != nil }, set: { on in
       fields[keyPath: key] = on ? LocalDate.string(from: Date(), in: .current) : nil

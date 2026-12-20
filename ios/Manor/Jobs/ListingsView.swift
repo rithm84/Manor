@@ -18,7 +18,7 @@ struct ListingsView: View {
             Text(listing.role).font(.subheadline).foregroundStyle(Palette.inkBody).lineLimit(2)
             HStack(spacing: Space.s2) {
               if !listing.locations.isEmpty { Text(listing.locations).lineLimit(1) }
-              if !listing.posted.isEmpty { Text(listing.posted) }
+              if !listing.posted.isEmpty { Text(HabitDates.dayLabel(listing.posted, today: context.today)).tabular() }
             }
             .font(.footnote).foregroundStyle(Palette.inkMuted)
           }

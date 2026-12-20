@@ -6,6 +6,8 @@ import SwiftUI
 struct ManorPhoneApp: App {
   @State private var model = PhoneModel()
 
+  init() { NavigationTitleStyle.apply() }
+
   var body: some Scene {
     WindowGroup {
       RootView()
