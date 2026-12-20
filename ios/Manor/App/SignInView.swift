@@ -88,8 +88,15 @@ struct SignInView: View {
       let raw = nonce
       run { try await session.signInWithApple(idToken: token, nonce: raw) }
     case .failure(let failure):
-      if (failure as? ASAuthorizationError)?.code == .canceled { return }
-      error = failure.localizedDescription
+      guard let code = (failure as? ASAuthorizationError)?.code else { error = failure.localizedDescription; return }
+      switch code {
+      case .canceled: return
+      case .notInteractive, .failed, .invalidResponse, .unknown:
+        // Usually Apple's sign-in service not being reachable, as on networks that filter Apple's servers.
+        error = "Apple couldn't sign you in right now. Try again in a moment, or on another network."
+      default:
+        error = "Apple couldn't sign you in. Try again."
+      }
     }
   }
 
