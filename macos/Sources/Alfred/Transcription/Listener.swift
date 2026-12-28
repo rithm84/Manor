@@ -43,6 +43,7 @@ final class Listener: ObservableObject {
     func start(config: Config, captureMic: Bool, eagerThem: Double? = nil) async {
         guard !isActive else { return }
         await teardown()  // clean up anything left from a failed session
+        guard !Task.isCancelled else { return }
         let authorization: @Sendable () async throws -> String
         if let key = config.deepgramKey, !key.isEmpty {
             authorization = { "Token \(key)" }
@@ -87,8 +88,8 @@ final class Listener: ObservableObject {
 
     func stop() async {
         generation += 1
-        await teardown()
         status = .off
+        await teardown()
     }
 
     func setMic(enabled: Bool) async {
@@ -111,7 +112,6 @@ final class Listener: ObservableObject {
         stopMic()
         let system = self.system
         self.system = nil
-        await system?.stop()
         themStream?.stop()
         themStream = nil
         streamStates = [:]
@@ -119,9 +119,11 @@ final class Listener: ObservableObject {
         themLevel = 0
         startedAt = nil
         systemRestartAttempts = 0
+        await system?.stop()
     }
 
     private func startSystemAudio() async throws {
+        let gen = generation
         let system = SystemAudioCapture()
         system.onAudio = { [levels, weak stream = self.themStream] data, level in
             stream?.send(data)
@@ -131,6 +133,10 @@ final class Listener: ObservableObject {
             Task { @MainActor in self?.systemAudioStopped(error) }
         }
         try await system.start()
+        guard generation == gen, !Task.isCancelled else {
+            await system.stop()
+            return
+        }
         self.system = system
     }
 
@@ -160,7 +166,10 @@ final class Listener: ObservableObject {
 
     private func startMic() async {
         guard mic == nil, let options else { return }
-        guard await MicrophoneCapture.requestAccess() else {
+        let gen = generation
+        let granted = await MicrophoneCapture.requestAccess()
+        guard gen == generation, micEnabled, !Task.isCancelled else { return }
+        guard granted else {
             micEnabled = false
             notice = "Microphone access is off, so Alfred hears only the call"
             refreshStatus()

@@ -127,6 +127,16 @@ final class OverlayController {
         state.focusAskField = { [weak self] focus in self?.setKeyboardFocus(focus) }
     }
 
+    func stop() {
+        bag.removeAll()
+        hoverOpenTask?.cancel()
+        hoverCloseTask?.cancel()
+        monitors.forEach(NSEvent.removeMonitor)
+        monitors.removeAll()
+        panel.orderOut(nil)
+        panel.contentView = nil
+    }
+
     func show() {
         guard !panel.isVisible || panel.alphaValue < 1 else { return }
         panel.alphaValue = 0

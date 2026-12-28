@@ -5,15 +5,14 @@ import Combine
 /// The listening indicator and the menu remain available in either state.
 @MainActor
 final class StatusMenu: NSObject, NSMenuDelegate {
-    private let state: AlfredState
+    private var state: AlfredState?
     private let actions: () -> AlfredHost.Actions?
     private let countdown: () -> String?
     private let item: NSStatusItem
-    private var bag = Set<AnyCancellable>()
+    private var listeningChanges: AnyCancellable?
 
-    init(state: AlfredState, actions: @escaping () -> AlfredHost.Actions?, countdown: @escaping () -> String?) {
+    init(actions: @escaping () -> AlfredHost.Actions?, countdown: @escaping () -> String?) {
         self.countdown = countdown
-        self.state = state
         self.actions = actions
         item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
         super.init()
@@ -24,19 +23,25 @@ final class StatusMenu: NSObject, NSMenuDelegate {
         item.behavior = []
         item.button?.font = .monospacedDigitSystemFont(ofSize: NSFont.menuBarFont(ofSize: 0).pointSize, weight: .medium)
         refresh()
+    }
+
+    func attach(_ state: AlfredState?) {
+        item.menu?.removeAllItems()
+        self.state = state
+        refresh()
         // Only the listening flag changes the glyph; the 20 Hz meters never touch the menu bar.
-        state.listener.$status
+        listeningChanges = state?.listener.$status
             .map { status -> Bool in status == .live || status == .starting || { if case .degraded = status { return true } else { return false } }() }
             .removeDuplicates()
             .sink { [weak self] _ in DispatchQueue.main.async { self?.refresh() } }
-            .store(in: &bag)
     }
 
     func refresh() {
-        let listening = state.listener.isActive || state.listener.status == .starting
+        item.isVisible = state != nil || countdown() != nil
+        let listening = state?.listener.isActive == true
         guard let button = item.button else { return }
         let name = actions()?.appName ?? "Manor"
-        let label = listening ? "Alfred is listening" : "Alfred, part of \(name)"
+        let label = state == nil ? name : listening ? "Alfred is listening" : "Alfred, part of \(name)"
         if let time = countdown() {
             button.image = nil
             button.imagePosition = .noImage
@@ -58,6 +63,15 @@ final class StatusMenu: NSObject, NSMenuDelegate {
     private func rebuild(_ menu: NSMenu) {
         menu.removeAllItems()
         let name = actions()?.appName ?? "Manor"
+        if let state {
+            addAssistantItems(menu, state: state)
+            menu.addItem(.separator())
+        }
+        add(menu, "Open \(name)", nil) { [actions] in actions()?.openManor() }
+        add(menu, "Quit \(name)", nil) { [actions] in actions()?.quitManor() }
+    }
+
+    private func addAssistantItems(_ menu: NSMenu, state: AlfredState) {
         let interview = state.mode == .interview
 
         let header = NSMenuItem(title: "Alfred: \(state.mode.title)", action: nil, keyEquivalent: "")
@@ -85,9 +99,6 @@ final class StatusMenu: NSObject, NSMenuDelegate {
         modeItem.submenu = modes
         menu.addItem(modeItem)
         add(menu, "Alfred Settings…", .settings) { [actions] in actions()?.openSettings() }
-        menu.addItem(.separator())
-        add(menu, "Open \(name)", nil) { [actions] in actions()?.openManor() }
-        add(menu, "Quit \(name)", nil) { [actions] in actions()?.quitManor() }
     }
 
     /// A menu row; ⌃⌥ shortcuts show as native key equivalents on the right.

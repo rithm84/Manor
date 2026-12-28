@@ -1,14 +1,6 @@
 import AppKit
-import Combine
-import SwiftUI
 
-/// Manor's entry point into Alfred. Manor calls `start` once at launch; Alfred then owns its notch overlay,
-/// its ⌃⌥ hotkeys, and its menu bar item for the rest of the process. Everything runs on the main actor; audio,
-/// transcription, and network work happen off it inside Alfred's engines.
-///
-/// ```swift
-/// AlfredHost.shared.start(.init(appName: "Manor", openManor: { … }, openSettings: { … }, quitManor: { … }))
-/// ```
+/// Owns Alfred's runtime while enabled and the menu bar countdown for the lifetime of Manor.
 @MainActor
 public final class AlfredHost {
     public static let shared = AlfredHost()
@@ -87,9 +79,14 @@ public final class AlfredHost {
         return model
     }
 
-    /// Installs the overlay, hotkeys, and menu bar item. Safe to call more than once.
-    public func start(_ actions: Actions) {
+    /// The timer can use the menu bar even when the assistant is off.
+    public func configure(_ actions: Actions) {
         self.actions = actions
+        statusMenu = StatusMenu(actions: { [weak self] in self?.actions },
+                                countdown: { [weak self] in self?.pomodoroCountdown })
+    }
+
+    public func start() {
         guard state == nil else { return }
         let state = AlfredState(prefs: preferences, knowledge: knowledge)
         self.state = state
@@ -102,8 +99,7 @@ public final class AlfredHost {
         }
         hotkeys.register(HotkeyAction.actions(for: mode))
         self.hotkeys = hotkeys
-        statusMenu = StatusMenu(state: state, actions: { [weak self] in self?.actions },
-                                countdown: { [weak self] in self?.pomodoroCountdown })
+        statusMenu?.attach(state)
         state.onModeChange = { [weak self] mode in
             self?.hotkeys?.register(HotkeyAction.actions(for: mode))
             self?.statusMenu?.refresh()
@@ -123,12 +119,17 @@ public final class AlfredHost {
         }
     }
 
-    /// Saves the session and releases the hotkeys and audio. Call from `applicationWillTerminate`.
+    /// Stop on disable or termination. A later start creates a fresh session.
     public func stop() {
         guard let state else { return }
-        state.saveSession()
         hotkeys?.unregisterAll()
-        if state.listener.isActive { state.stopListening() }
+        hotkeys = nil
+        overlay?.stop()
+        overlay = nil
+        statusMenu?.attach(nil)
+        settingsModel?.attach(nil)
+        state.shutdown()
+        self.state = nil
     }
 
     /// Hotkeys that failed to register (another app owns them), for Settings.

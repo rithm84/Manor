@@ -96,6 +96,16 @@ struct NoteEditor: View {
           model.controller.sendAlfred(request, prompt: prompt, images: images)
         }, onClose: { model.controller.closeAlfredComposer(request) })
       }
+      .onChange(of: AlfredBridge.shared.isEnabled) { _, enabled in
+        let controller = model.controller
+        controller.suggestions.close()
+        if !enabled {
+          model.alfredComposer = nil
+          controller.discardSelectionEdit()
+          for id in Array(controller.alfredRuns.keys) { controller.stopAlfred(id) }
+        }
+        controller.setNeedsLayout()
+      }
       .onChange(of: findRequest) { _, _ in model.controller.openFind() }
       .onChange(of: revealRequest) { _, _ in if let revealFragment { model.controller.revealFragment(revealFragment) } }
       .onChange(of: documentID) { _, _ in

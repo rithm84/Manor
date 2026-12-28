@@ -145,7 +145,7 @@ struct NoteAlfredBlockBody: View {
           failure(message, needsKey: needsKey)
             .frame(height: Chrome.failure, alignment: .center)
         }
-        if state.editable && !isRunning {
+        if AlfredBridge.shared.isEnabled && state.editable && !isRunning {
           askControl
             .opacity(showsAsk ? 1 : 0)
             .allowsHitTesting(showsAsk)

@@ -46,6 +46,7 @@ final class AlfredState: ObservableObject {
     private var askedForWindowText = false
     /// Tests feed screenshots here instead of capturing the display.
     var screenshotOverride: (() async throws -> String)?
+    private var listeningTask: Task<Void, Never>?
     private var warmTimer: Timer?
     /// Held while listening: stops App Nap from throttling timers, audio queues and streams while the
     /// user is in another app (exactly when Alfred has to be instant).
@@ -95,6 +96,18 @@ final class AlfredState: ObservableObject {
         if ProcessInfo.processInfo.environment["ALFRED_DEMO"] != nil { loadDemo(); return }
         client?.warmUp()
         if mode == .interview && prefs.listenOnLaunch { startListening() }
+    }
+
+    func shutdown() {
+        saveSession()
+        bag.removeAll()
+        toastTask?.cancel()
+        transcript.onFinalized = nil
+        listener.onTurnEvent = nil
+        stopListening()
+        answers.reset()
+        context.reset()
+        for client in clients.values { client.invalidate() }
     }
 
     func reloadConfig() {
@@ -194,7 +207,8 @@ final class AlfredState: ObservableObject {
             return
         }
         guard !listener.isActive else { return }
-        Task {
+        listeningTask = Task {
+            guard !Task.isCancelled else { return }
             setKeepWarm(true)
             await listener.start(config: config, captureMic: prefs.captureMic,
                                  eagerThem: prefs.prefetchAnswers ? Self.eagerThreshold : nil)
@@ -206,10 +220,10 @@ final class AlfredState: ObservableObject {
     }
 
     func stopListening() {
-        Task {
-            setKeepWarm(false)
-            await listener.stop()
-        }
+        listeningTask?.cancel()
+        listeningTask = nil
+        setKeepWarm(false)
+        Task { [listener] in await listener.stop() }
     }
 
     func toggleMic() {

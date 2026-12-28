@@ -39,7 +39,6 @@ final class PomodoroStore {
   @ObservationIgnored private var ticker: Task<Void, Never>?
   @ObservationIgnored private var tail: Task<Void, Never>?
   @ObservationIgnored private var completing: String?
-  @ObservationIgnored private var autoStarted: String?
   @ObservationIgnored private var autoStart: Task<Void, Never>?
   @ObservationIgnored private var inFlight = 0
 
@@ -57,6 +56,17 @@ final class PomodoroStore {
   var next: PomodoroKind {
     guard let ended else { return .focus }
     return Pomodoro.nextKind(after: ended, sessions: sessions, settings: settings)
+  }
+
+  /// Keep the completed focus reachable through its break, even when auto-start moves on immediately.
+  private var breakFocusID: String?
+
+  var scrapCandidate: PomodoroSession? {
+    if let active {
+      if active.kind == .focus { return active.status == .paused ? active : nil }
+      return sessions.first { $0.id == breakFocusID }
+    }
+    return ended?.kind == .focus ? ended : nil
   }
 
   var completedToday: Int { Pomodoro.completedFocus(sessions, on: today) }
@@ -114,8 +124,19 @@ final class PomodoroStore {
       today = context.today
       loaded = true
       error = nil
-      // A session started elsewhere clears the finished stage.
-      if active != nil, ended != nil { ended = nil }
+      if let ended {
+        self.ended = parsed.first { $0.id == ended.id }
+      }
+      if let active {
+        if active.kind == .focus {
+          breakFocusID = nil
+        } else if let ended, ended.kind == .focus {
+          breakFocusID = ended.id
+        }
+        ended = nil
+      } else {
+        breakFocusID = nil
+      }
       updateTicker()
     } catch {
       self.error = error.localizedDescription
@@ -172,11 +193,12 @@ final class PomodoroStore {
     Task { @MainActor in
       do {
         try await self.serialized {
-          guard let current = self.sessions.first(where: { $0.id == id }), current.isActive else { return }
+          guard let current = self.sessions.first(where: { $0.id == id }), current.status == .running else { return }
           _ = try await context.gateway.command("end_pomodoro_session", PomodoroCommands.end(current, completed: true))
           await self.load()
         }
-        if let finished = self.sessions.first(where: { $0.id == id }), finished.isFinished {
+        self.completing = nil
+        if self.active == nil, let finished = self.sessions.first(where: { $0.id == id }), finished.status == .completed {
           self.ended = finished
           #if canImport(AppKit)
           PomodoroSound.playChime(kind == .focus ? .focus : .rest)
@@ -196,10 +218,9 @@ final class PomodoroStore {
 
   /// Preferences can start the next session on their own once the finished ring has had its beat.
   private func scheduleAutoStart() {
-    guard let ended, active == nil, autoStarted != ended.id else { return }
+    guard let ended, active == nil else { return }
     let next = self.next
     guard next == .focus ? settings.autoStartFocus : settings.autoStartBreaks else { return }
-    autoStarted = ended.id
     autoStart?.cancel()
     autoStart = Task { @MainActor in
       try? await Task.sleep(for: .milliseconds(1200))
@@ -235,7 +256,7 @@ final class PomodoroStore {
 
   func startNext() {
     let next = self.next
-    acknowledge()
+    autoStart?.cancel()
     Task { await start(next, label: nil) }
   }
 
@@ -248,6 +269,26 @@ final class PomodoroStore {
       await write("Could not save the label") {
         let parsed = try parsePomodoroLabel(label)
         return ("update_pomodoro_session", PomodoroCommands.relabel(try self.session(id), label: parsed))
+      }
+    }
+  }
+
+  func holdAutoStart() {
+    autoStart?.cancel()
+  }
+
+  func cancelScrap(_ session: PomodoroSession) {
+    if ended?.id == session.id { scheduleAutoStart() }
+  }
+
+  /// Delete only the revision the user confirmed. Another device may have resumed it in the meantime.
+  func scrap(_ session: PomodoroSession) {
+    Task {
+      await write("Could not scrap the session") {
+        guard self.scrapCandidate == session else {
+          throw PomodoroValidationError("The session changed. Check the timer and try again.")
+        }
+        return ("delete_pomodoro_session", PomodoroCommands.session(session))
       }
     }
   }

@@ -14,6 +14,7 @@ public final class AlfredSettingsModel: ObservableObject {
     @Published public private(set) var screenRecording: PermissionState = .notAsked
     @Published public private(set) var microphone: PermissionState = .notAsked
 
+    private var configSubscription: AnyCancellable?
     private weak var host: AlfredHost?
     private var bag = Set<AnyCancellable>()
 
@@ -27,9 +28,8 @@ public final class AlfredSettingsModel: ObservableObject {
             .store(in: &bag)
     }
 
-    func attach(_ state: AlfredState) {
-        config = state.config
-        state.$config.removeDuplicates().sink { [weak self] in self?.config = $0 }.store(in: &bag)
+    func attach(_ state: AlfredState?) {
+        configSubscription = state?.$config.removeDuplicates().sink { [weak self] in self?.config = $0 }
     }
 
     /// Whether Alfred can answer: signed in to Manor, or a development key is set.

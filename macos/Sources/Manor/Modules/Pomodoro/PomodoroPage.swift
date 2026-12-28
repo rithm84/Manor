@@ -13,6 +13,7 @@ struct PomodoroPage: View {
   @State private var confirmDiscard = false
   @State private var savingPreferences = false
   @State private var month: String?
+  @State private var confirmScrap: PomodoroSession?
   @State private var confirmDelete: PomodoroSession?
 
   var body: some View {
@@ -38,7 +39,7 @@ struct PomodoroPage: View {
       } else {
         switch tab {
         case .timer:
-          PomodoroTimerStage()
+          PomodoroTimerStage(confirmScrap: $confirmScrap)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .padding(.bottom, Space.s12)
         case .history:
@@ -61,6 +62,19 @@ struct PomodoroPage: View {
                    onCancel: { confirmDiscard = false }, onConfirm: { confirmDiscard = false; preferences = nil })
     }
     .onChange(of: preferences != nil) { _, open in store.openDialogs += open ? 1 : -1 }
+    .manorDialog(item: $confirmScrap, width: 400, onDismiss: cancelScrap) { session in
+      ConfirmPanel(
+        title: "Scrap this focus session?",
+        message: "This session won’t appear in History or count toward your focus time. This can’t be undone.",
+        confirmLabel: "Scrap session",
+        onCancel: cancelScrap,
+        onConfirm: {
+          confirmScrap = nil
+          store.scrap(session)
+        }
+      )
+    }
+    .onChange(of: confirmScrap != nil) { _, open in store.openDialogs += open ? 1 : -1 }
     .manorDialog(item: $confirmDelete, width: 400) { session in
       ConfirmPanel(
         title: "Delete this session?",
@@ -74,6 +88,11 @@ struct PomodoroPage: View {
       )
     }
     .onChange(of: confirmDelete != nil) { _, open in store.openDialogs += open ? 1 : -1 }
+  }
+
+  private func cancelScrap() {
+    if let confirmScrap { store.cancelScrap(confirmScrap) }
+    confirmScrap = nil
   }
 
   private var preferencesOpen: Binding<Bool> {

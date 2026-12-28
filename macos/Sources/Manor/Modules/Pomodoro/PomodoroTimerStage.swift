@@ -5,6 +5,7 @@ import SwiftUI
 /// step is chosen.
 struct PomodoroTimerStage: View {
   @Environment(PomodoroStore.self) private var store
+  @Binding var confirmScrap: PomodoroSession?
   @State private var editingLabel: String?
   @FocusState private var labelFocused: Bool
   @FocusState private var draftFocused: Bool
@@ -145,6 +146,14 @@ struct PomodoroTimerStage: View {
         primary(next == .focus ? "Start focus" : "Start \(next.label.lowercased())", systemImage: next == .focus ? "play.fill" : "cup.and.saucer.fill") { store.startNext() }
         secondary(next == .focus ? "Not yet" : "Skip break", systemImage: nil) { store.acknowledge() }
       }
+      if let session = store.scrapCandidate {
+        secondary(kind == .focus ? "Scrap" : "Scrap last focus", systemImage: "trash") {
+          store.holdAutoStart()
+          confirmScrap = session
+        }
+        .accessibilityIdentifier("pomodoro.scrap")
+        .help("Remove this focus session from history and totals")
+      }
     }
     .disabled(store.busy)
     .animation(Motion.fast, value: phase)
@@ -155,6 +164,7 @@ struct PomodoroTimerStage: View {
       Label(title, systemImage: systemImage).frame(minWidth: 124)
     }
     .buttonStyle(.primary)
+    .accessibilityIdentifier("pomodoro.primary")
     .help("\(title) (Space)")
   }
 

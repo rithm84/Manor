@@ -1,6 +1,6 @@
 # Tracking and Pomodoro
 
-_Last updated: 2026-12-13_
+_Last updated: 2026-12-27_
 
 [Back to Manor architecture](../ARCHITECTURE.md)
 
@@ -26,4 +26,4 @@ A day is one `mood_focus_entries` row keyed by account and date, with independen
 
 Sessions are `pomodoro_sessions` rows; a partial unique index allows one running or paused session per account. Timer preferences are account settings saved with `save_pomodoro_settings`. The app drives sessions with `start_pomodoro_session`, `pause_pomodoro_session`, `resume_pomodoro_session`, `end_pomodoro_session`, `update_pomodoro_session`, and `delete_pomodoro_session`; agents can also log a past session with `log_pomodoro_session`.
 
-`Pomodoro.swift` computes the remaining time from the start and pauses rather than a ticking counter, so the timer stays correct across sleep and relaunch, and computes month statistics and the informational day streak. `AppContext` owns the timer for the signed-in session. One clock updates the sidebar badge and the [menu bar](alfred.md#overlay-and-menu-bar), and sign-out stops it. Its header and History tab sit in the centered page column. History's session log groups each day's sessions on one surface under the day's totals and a midnight-to-midnight strip of when you focused (`PomodoroDayHours`); each row shows a completion mark, or a ring filled as far as a stopped session got, its time range, label, and focused time. Completion sounds are bundled WAV files played with `AVAudioPlayer` when sounds are on.
+`Pomodoro.swift` computes the remaining time from the start and pauses rather than a ticking counter, so the timer stays correct across sleep and relaunch, and computes month statistics and the informational day streak. `AppContext` owns the timer for the signed-in session. One clock updates the sidebar badge and the [menu bar](alfred.md#overlay-and-menu-bar), and sign-out stops it. Its header and History tab sit in the centered page column. History's session log groups each day's sessions on one surface under the day's totals and a midnight-to-midnight strip of when you focused (`PomodoroDayHours`); each row shows a completion mark, or a ring filled as far as a stopped session got, its time range, label, and focused time. On the Mac, Scrap sends `delete_pomodoro_session` with the confirmed revision. The timer holds auto-start during confirmation and remembers the completed focus session’s ID through its break. Completion sounds are bundled WAV files played with `AVAudioPlayer` when sounds are on.

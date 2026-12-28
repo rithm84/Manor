@@ -39,7 +39,7 @@ final class AlfredDialogModel {
   }
 
   func open() {
-    guard context != nil else { return }
+    guard AlfredBridge.shared.isEnabled, context != nil else { return }
     isOpen = true
   }
 

@@ -134,15 +134,15 @@ struct SettingsShortcutsSection: View {
   }
 
   private var groups: [(title: String, rows: [Shortcut])] {
+    let alfred = AlfredBridge.shared.isEnabled
     let pages = Route.modules.prefix(9).enumerated().map { index, route in Shortcut(keys: ["⌘", "\(index + 1)"], label: route.title) }
     return [
       ("Everywhere", [
         Shortcut(keys: ["⌘", "\\"], label: "Hide or dock the sidebar"),
         Shortcut(keys: ["⌘", "N"], label: "New task, habit, role, or note on Home, Tracking, Jobs, and Notes"),
         Shortcut(keys: ["⌘", ","], label: "Open Settings"),
-        Shortcut(keys: ["⌃", "⌥", "H"], label: "Ask Alfred about this page, or tell it what to change"),
         Shortcut(keys: ["Esc"], label: "Clear a search field, then close the topmost menu or dialog")
-      ]),
+      ] + (alfred ? [Shortcut(keys: ["⌃", "⌥", "H"], label: "Ask Alfred about this page, or tell it what to change")] : [])),
       ("Pages", pages),
       ("Home", [
         Shortcut(keys: ["⌘", "Z"], label: "Undo the last completion or deletion"),
@@ -159,9 +159,8 @@ struct SettingsShortcutsSection: View {
       ("Notes", [
         Shortcut(keys: ["⌘", "S"], label: "Save the open note now"),
         Shortcut(keys: ["⌘", "⇧", "F"], label: "Search notes"),
-        Shortcut(keys: ["⌘", "J"], label: "Edit the selection with Alfred"),
-        Shortcut(keys: ["/"], label: "Insert a block, or type /alfred to write with Alfred")
-      ])
+        Shortcut(keys: ["/"], label: alfred ? "Insert a block, or type /alfred to write with Alfred" : "Insert a block")
+      ] + (alfred ? [Shortcut(keys: ["⌘", "J"], label: "Edit the selection with Alfred")] : []))
     ]
   }
 

@@ -41,7 +41,7 @@ extension NoteEditorController {
     var bottom = AlfredChrome.padding
     if converted.isEmpty, run == nil { bottom += AlfredChrome.empty }
     if case .failed = run?.phase { bottom += AlfredChrome.failure }
-    if isEditable, run?.isActive != true { bottom += AlfredChrome.ask }
+    if AlfredBridge.shared.isEnabled, isEditable, run?.isActive != true { bottom += AlfredChrome.ask }
     return (converted, AlfredChrome.header, bottom)
   }
 
@@ -359,7 +359,7 @@ extension NoteEditorController {
 
   func alfredMenuItems(_ id: String, into menu: NoteActionMenu) {
     let running = alfredRuns[id]?.isActive == true
-    if isEditable {
+    if AlfredBridge.shared.isEnabled, isEditable {
       if running {
         menu.add("Stop", symbol: "stop.circle") { [weak self] in self?.stopAlfred(id) }
       } else {

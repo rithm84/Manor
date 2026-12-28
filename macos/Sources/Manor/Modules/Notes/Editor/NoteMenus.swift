@@ -319,7 +319,7 @@ extension NoteEditorController {
         textView.insertText("@", replacementRange: textView.selectedRange())
       })
     }
-    return items
+    return AlfredBridge.shared.isEnabled ? items : items.filter { $0.id != "alfred" }
   }
 
   func mentionItems() -> [NoteSuggestionItem] {
@@ -595,7 +595,7 @@ extension NoteEditorController {
       if isEditable, let move = services.moveBlocks { menu.add("Move to note…", symbol: "arrow.right.doc.on.clipboard") { move(ids) } }
       return menu
     }
-    if isEditable {
+    if isEditable, AlfredBridge.shared.isEnabled {
       menu.add("Ask Alfred", symbol: "sparkles", key: "j") { [weak self] in self?.askAlfredAboutBlocks(ids) }
       menu.addItem(.separator())
     }

@@ -3,12 +3,9 @@ import AppKit
 import Carbon.HIToolbox
 import SwiftUI
 
-/// Connects Alfred to Manor's lifecycle. Alfred starts at launch and keeps its menu bar item for the life of the
-/// process. In Prep mode, quitting Manor from the Dock or with Command-Q only hides Manor: its windows go
-/// away, the Dock icon goes away (`.accessory`), and Alfred keeps listening. "Open Manor" in Alfred's menu brings
-/// the window and Dock icon back; "Quit Manor" really quits. Logout, restart, shutdown, and update installs
-/// always quit.
-@MainActor
+/// Hosts Alfred while enabled. In Prep mode, Dock quit and Command-Q hide Manor and leave Alfred listening.
+/// The menu can reopen Manor or quit for real. System shutdown and updates always quit.
+@MainActor @Observable
 final class AlfredBridge {
   static let shared = AlfredBridge()
 
@@ -19,17 +16,33 @@ final class AlfredBridge {
   /// Windows hidden by a Dock quit, shown again by "Open Manor".
   private var hiddenWindows: [NSWindow] = []
 
+  private static let enabledKey = "manor.alfred.enabled"
+  var isEnabled = UserDefaults.standard.object(forKey: enabledKey) as? Bool ?? true {
+    didSet {
+      guard oldValue != isEnabled else { return }
+      UserDefaults.standard.set(isEnabled, forKey: Self.enabledKey)
+      if isEnabled {
+        AlfredHost.shared.start()
+      } else {
+        AlfredDialogModel.shared.close()
+        AlfredDialogModel.shared.assistant.stop()
+        AlfredHost.shared.stop()
+      }
+    }
+  }
+
   private init() {}
 
   func start() {
     let name = Bundle.main.object(forInfoDictionaryKey: "CFBundleName") as? String ?? "Manor"
-    AlfredHost.shared.start(.init(
+    AlfredHost.shared.configure(.init(
       appName: name,
       openManor: { [weak self] in self?.openManor() },
       openSettings: { [weak self] in self?.openSettings() },
       quitManor: { [weak self] in self?.quit() },
       handleInApp: { action in AlfredDialogModel.shared.handleHotkey(action) }
     ))
+    if isEnabled { AlfredHost.shared.start() }
   }
 
   /// The main window registers itself so Alfred can reopen it and navigate to Settings.

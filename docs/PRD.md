@@ -1,6 +1,6 @@
 # Manor PRD
 
-_Last updated: 2026-12-20_
+_Last updated: 2026-12-27_
 
 This page defines what Manor does: its scope, behavior, business rules, and vocabulary. It states the current product only. The dated history of how each rule was decided is in [product decisions](DECISIONS.md), the technical design is in the [architecture](ARCHITECTURE.md), and the visual direction is in the [design charter](DESIGN.md).
 
@@ -133,6 +133,8 @@ Manor sends no proactive notifications. Due and at-risk states stay visible insi
 
 ## Alfred
 
+Alfred is on by default. Turn off **Enable Alfred** in Settings ▸ Alfred to stop listening and answering, hide the notch overlay and Alfred’s menu, and turn off its shortcuts and writing tools on this Mac. Existing notes and saved sessions stay available. The setting survives relaunches, and you can turn Alfred back on without restarting Manor.
+
 Alfred is Manor's personal assistant. It lives inside Manor's process as an overlay that sits flush with the Mac's notch and as an item in the menu bar, so it is a keystroke away from whatever you're doing. Press Control-Option-Space and a black, hardware-style card springs from the notch and streams the answer; on a Mac without a notch, the card drops from the top center of the screen. Resting the pointer on the notch opens Alfred without taking the keyboard, and moving away folds it back, unless you clicked into it or started typing; clicking the notch opens Alfred ready to type, and clicking it again folds it away. Settings ▸ Alfred can switch the notch to open on click only. The mode you choose is saved on the Mac.
 
 ### Modes
@@ -234,9 +236,11 @@ Mood and Focus are the reference configuration-defined trackers: one date-keyed 
 
 ### Pomodoro
 
-Pomodoro has its own page and a countdown beside its sidebar entry. While a focus session or break runs, the countdown replaces the Manor logo in the menu bar, even with the window closed. Pausing or ending the session restores the logo. A session is a focus session, a short break, or a long break; at most one session runs or is paused at a time. Each session keeps its label, planned length, start, pauses, end, focused time, and local date. Preferences cover the three lengths, the number of focus sessions before a long break, and whether breaks and focus start automatically; changes apply to sessions started afterward.
+Pomodoro has its own page and a countdown beside its sidebar entry. While a focus session or break runs, the countdown replaces the Manor logo in the menu bar, even with the window closed. Pausing or ending the session restores the logo. With Alfred off, only a running countdown appears in the menu bar. A session is a focus session, a short break, or a long break; at most one session runs or is paused at a time. Each session keeps its label, planned length, start, pauses, end, focused time, and local date. Preferences cover the three lengths, the number of focus sessions before a long break, and whether breaks and focus start automatically; changes apply to sessions started afterward.
 
 Starting a focus session takes an optional label. A running session can be paused, resumed, or stopped early, which records the focused time and marks it stopped; a break can be skipped. When a session reaches its planned length, Manor completes it, plays the completion sound when sounds are on, and offers the next step in the cycle, or starts it when auto-start is on.
+
+On the Mac, **Scrap** removes a paused or just-completed focus session after confirmation. It leaves no entry in Pomodoro History and contributes nothing to focused time, streaks, or the break cycle. While the following break runs or is paused, **Scrap last focus** removes that same session and leaves the break alone.
 
 The page has Timer and History tabs. History is a centered page that shows month statistics (completed focus sessions, focused time, active days, sessions per active day, the best day, and consecutive days with a completed focus session) and the session log by day, newest first. Each day shows its totals and a strip of its hours marking when you focused, then its sessions with their times, label, and focused time; a stopped session shows how far it got. Sessions relabel inline and delete from the row. The day streak is informational and isn't part of the streak system. Agents can query sessions with a range summary, start, pause, resume, end, relabel, and delete sessions, and log a focus session timed elsewhere with its start and duration.
 

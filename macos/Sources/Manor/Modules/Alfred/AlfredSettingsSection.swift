@@ -12,15 +12,24 @@ struct AlfredSettingsSection: View {
   @State private var editing: KnowledgeDoc?
 
   var body: some View {
+    @Bindable var bridge = AlfredBridge.shared
     VStack(alignment: .leading, spacing: Space.s5) {
       SettingsSectionTitle(title: "Alfred")
-      modeCard
-      if prefs.alfredMode == .interview { interviewCard }
-      AlfredKnowledgeCard(editing: $editing)
-      modelsCard
-      permissionsCard
-      shortcutsCard
-      sessionsCard
+      SettingsCard {
+        SettingsRow("Enable Alfred", description: "Use Alfred in the notch, the menu bar, and inside Manor on this Mac.") {
+          toggle("Enable Alfred", $bridge.isEnabled)
+            .accessibilityIdentifier("alfred.enabled")
+        }
+      }
+      if bridge.isEnabled {
+        modeCard
+        if prefs.alfredMode == .interview { interviewCard }
+        AlfredKnowledgeCard(editing: $editing)
+        modelsCard
+        permissionsCard
+        shortcutsCard
+        sessionsCard
+      }
     }
     .settingsDialogs(open: editing != nil) {
       Color.clear.manorDialog(item: $editing, width: 640) { doc in

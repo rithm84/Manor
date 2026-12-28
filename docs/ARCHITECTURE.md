@@ -1,6 +1,6 @@
 # Manor architecture
 
-_Last updated: 2026-12-19_
+_Last updated: 2026-12-27_
 
 Manor is a native Mac app, with an iPhone app alongside it, backed by one Supabase project per environment. The Mac app reads your account from a copy kept on the Mac and writes every change through one transactional command boundary that agents share. This page maps the system and how its parts relate. The linked component slices under [arch-components](arch-components/) carry the detailed contracts, limits, and failure rules. The [PRD](PRD.md) owns product behavior and vocabulary, and the [design charter](DESIGN.md) owns the visual direction.
 
@@ -80,7 +80,7 @@ The `problem-runner` Edge Function issues editor sessions, queues and grades sub
 
 ### Alfred is a guest in Manor's process
 
-Alfred starts when Manor finishes launching and stops when it terminates. It owns its overlay panel, menu bar item, hot keys, capture, transcription, and answers, and the app shell owns only the bridge: the Settings section, reopen handling, and the quit rule that keeps Alfred alive in Prep mode. The [Alfred](arch-components/alfred.md) slice owns its runtime.
+When enabled, Alfred starts at launch. Settings can stop or restart it while Manor runs. It owns its overlay panel, menu bar item, hot keys, capture, transcription, and answers, and the app shell owns only the bridge: the Settings section, reopen handling, and the quit rule that keeps Alfred alive in Prep mode. The [Alfred](arch-components/alfred.md) slice owns its runtime.
 
 ### Background work runs without the Mac
 

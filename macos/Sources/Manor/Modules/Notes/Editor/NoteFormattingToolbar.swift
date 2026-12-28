@@ -223,19 +223,21 @@ struct NoteToolbarView: View {
 
   private var buttonRow: some View {
     HStack(spacing: 2) {
-      Button { perform(.askAlfred) } label: {
-        HStack(spacing: 4) {
-          Image(systemName: "sparkles").font(.system(size: 12, weight: .semibold))
-          Text("Ask Alfred").font(.ui(Typography.Size.sm, weight: .medium))
+      if AlfredBridge.shared.isEnabled {
+        Button { perform(.askAlfred) } label: {
+          HStack(spacing: 4) {
+            Image(systemName: "sparkles").font(.system(size: 12, weight: .semibold))
+            Text("Ask Alfred").font(.ui(Typography.Size.sm, weight: .medium))
+          }
+          .foregroundStyle(Palette.primary)
+          .padding(.horizontal, Space.s2)
+          .frame(height: 28)
+          .contentShape(Rectangle())
         }
-        .foregroundStyle(Palette.primary)
-        .padding(.horizontal, Space.s2)
-        .frame(height: 28)
-        .contentShape(Rectangle())
+        .buttonStyle(.plain)
+        .help("Ask Alfred  ⌘J")
+        divider
       }
-      .buttonStyle(.plain)
-      .help("Ask Alfred  ⌘J")
-      divider
       if state.canTurnInto {
         Menu {
           turnIntoItems
