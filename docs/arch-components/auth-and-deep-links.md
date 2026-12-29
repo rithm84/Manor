@@ -1,6 +1,6 @@
 # Auth and deep links
 
-_Last updated: 2026-11-22_
+_Last updated: 2026-12-29_
 
 [Back to Manor architecture](../ARCHITECTURE.md)
 
@@ -61,5 +61,7 @@ Settings ▸ Connections shows the MCP address (`SettingsDomain.AgentConnect`, d
 The native app sends no `Origin` header, so Edge Functions treat such a request as the desktop app and compare against the literal `tauri://localhost` that stored connection rows and the `MANOR_ORIGIN` setting already carry (`supabase/functions/_shared/origins.ts`). Integration callbacks return to `<scheme>://settings` using the environment's `MANOR_DESKTOP_SCHEME`, never an address the caller chooses.
 
 ## Sign-out and expiry
+
+On Mac and iPhone, quitting leaves the session on disk. At launch, `ManorSession` waits for Supabase to renew an expired access token before showing sign-in. If the network interrupts renewal, a later successful refresh reopens the account automatically. Routine refreshes leave an open account and its mirror in place.
 
 Explicit sign-out first runs every registered guard; any guard that reports unsynced Notes drafts, unsynced code drafts, or files still uploading cancels it with that message. The code-draft guard first saves every pending draft on this Mac, including ones no editor has open, and names a conflict with a newer saved copy as one to resolve in the editor rather than a connection problem. Sign-out ends only this Mac's session, so agents' connections stay until you revoke them in Settings. After a sign-out completes, the session stops the mirror and runs cleanups that delete the account's mirror file, synced drafts, and pending upload journals, and forgets the cached account. Session expiry is different: local drafts stay, authenticated operations stop, and the same account has to sign in again before they replay. Another account never inherits them.

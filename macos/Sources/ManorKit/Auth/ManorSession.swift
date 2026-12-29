@@ -74,19 +74,25 @@ public final class ManorSession {
 
   private func handle(event: AuthChangeEvent, session: Session?) async {
     switch event {
-    case .initialSession, .signedIn:
-      guard let session, !session.isExpired || event == .signedIn else {
-        if case .starting = state { state = .signedOut(message: nil) }
-        return
+    case .initialSession, .tokenRefreshed:
+      // The initial event can carry an expired access token. Join Supabase's refresh before
+      // showing sign-in. A later automatic retry can also restore the account after a network error.
+      guard account == nil else { return }
+      do {
+        let active = try await client.auth.session
+        await open(active)
+      } catch AuthError.sessionMissing {
+        state = .signedOut(message: nil)
+      } catch {
+        state = .signedOut(message: error.localizedDescription)
       }
-      if case .signedIn(let current) = state, current.id == session.user.id.uuidString.lowercased() { return }
+    case .signedIn:
+      guard let session, account?.id != session.user.id.uuidString.lowercased() else { return }
       await open(session)
     case .signedOut:
       pendingInvitation = nil
       await closeAccount()
       state = .signedOut(message: nil)
-    case .tokenRefreshed, .userUpdated:
-      break
     default:
       break
     }
